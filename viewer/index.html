@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imsouane · Hafenvergleich</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viewer.css">
+<script defer src="../node_modules/x_ite/dist/x_ite.min.js"></script>
+<script defer src="viewer.js"></script>
+<header><div><p>MAROKKO &nbsp;/&nbsp; ATLANTIKKÜSTE</p><h1>Hafen von Imsouane</h1></div>
+<a href="../docs/diagnose/nordabgleich.png">Nord-oben-Plan ↗</a></header>
+<main>
+<nav aria-label="Szenenansicht">
+<label>Modellstand<select id="scene">
+<option value="../scenes/miniprojekt.wrl">Arbeitsfassung</option>
+<option value="../data/original/imsouane-szene.wrl">Originalexport</option>
+<option value="../scenes/archive/referenzlayer.wrl">Referenzlayer</option>
+<option value="../scenes/archive/v1.wrl">V1 · Fotoentwurf</option>
+<option value="../scenes/archive/v2.wrl">V2 · Luftbildentwurf</option>
+<option value="../scenes/archive/v3-osm.wrl">V3 · OSM</option>
+<option value="../scenes/archive/v4-korrigiert.wrl">V4 · Spiegelversuch</option></select></label>
+<label>Kamera<select id="camera" disabled></select></label>
+<label class="check"><input type="checkbox" id="measure" disabled> Oberflächenpunkt messen</label>
+<label class="check"><input type="checkbox" id="overlay" disabled> OSM-Prüflinien</label>
+</nav>
+<section aria-label="Interaktive 3D-Szene">
+<x3d-canvas id="canvas" splashScreen="false" update="auto" xrSessionMode="NONE"></x3d-canvas>
+<div class="compass" title="Projektion von UTM-Gitternord auf den Bildschirm"><b>N</b><span id="arrow">↑</span></div>
+<output id="status" role="status">Renderer wird geladen …</output>
+</section>
+<footer><div><small id="label">Kameraposition · VRML</small><strong id="xyz">–</strong></div>
+<div><small>UTM 29N · Näherung aus Molenpassung</small><strong id="utm">–</strong></div>
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></footer>
+</main>
+</html>

@@ -1,0 +1,5 @@
+*.wrl -text
+*.geojson -text
+*.pdf binary
+*.xlsx binary
+*.png binary

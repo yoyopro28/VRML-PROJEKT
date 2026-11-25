@@ -1,0 +1,51 @@
+# Bestandsanalyse und Entscheidung zur Hafenlage
+
+**V3 bleibt die Arbeitsbasis.** Der Verlauf der Mole und die Lage des Molenfeuers lassen sich aus zwei getrennten Eingaben nachvollziehen. Die Spiegelung einzelner Objekte in V4 erzeugt nachweisbare Geländekollisionen. Für eine endgültige Rekonstruktion der Slipanlage fehlen identifizierte Eckpunkte am unteren und oberen Anschluss.
+
+## Bestand des Übergabepakets
+
+| Datei oder Gruppe | Inhalt und Befund |
+|---|---|
+| data/original/imsouane-szene.wrl | Statischer GLB-Export, zwei Viewpoints, 429 Shape-Definitionen. Gelände, 84 Molensteine, Leuchtturm, Fischerboote, Sonnenschirme, Häuser, Vegetation, Strandfelsen, Figuren und Flagge. Terrain mit 9.023 Koordinaten und 17.430 Dreiecken. |
+| scenes/archive/referenzlayer.wrl | Terrain und visueller Zweipunktabgleich einer nachgezeichneten Karte. Zwei Viewpoints, neun Shape-Definitionen. Der Terrain-Knoten liegt hier an der Szenenwurzel. |
+| scenes/archive/v1.wrl, v2.wrl | Fotografische Entwürfe. V1 hat sechs Viewpoints und 760 Shapes, V2 sieben und 639. Die geänderte Hafenaufteilung und Bildmaßstabsannahme in V2 sind im Dateikopf beschrieben. |
+| scenes/archive/v3-osm.wrl, scenes/miniprojekt.wrl | Bytegleich. Je sechs feste Ansichten und 541 Shapes. 106 OSM-Baukörper, Wege, Mole, Wasserturm und Molenfeuer. Foto-Kai und Slipanlage liegen in einem anderen Evidenzgrad. |
+| scenes/archive/v4-korrigiert.wrl | Gleiche Zahl von Shapes und Kameras. Der Vergleich der aufeinanderfolgenden DEF-Abschnitte ergibt 53 Änderungen: Slipfläche, neun Treppen, drei Poller und 40 Bootsinstanzen. Die separaten Slipfugen und der Kai-Belag stehen weiterhin an ihren V3-Koordinaten. Der Dateikopf nennt weiterhin V3. |
+| scripts/archive/build_imsouane.py | Generiert V1 mit Zufallsseed 55, verwendet /mnt/data und die fehlende terrain_tmp.npz. Entfernt Häuser im definierten Ausschnitt und setzt Rampe, Lager und Fischhalle aus geschätzten Abmessungen. V3 und V4 haben keinen übergebenen Generator. |
+| data/osm/imsouane.geojson | Ein lokaler Export in Längengrad/Breitengrad. Zwei Küstenlinien, ein Molenpolygon, Wasserturm als Polygon, Molenfeuer als Punkt. Von 107 mit building getaggten Objekten fehlt way/472353033 in der Liste der V3-Baukörper. |
+| references/diagnostics · 12 PNGs | image und imsouane-map-crop-check zeigen Kartenansicht und Ausschnitt. imsouane-hafen-grundriss und imsouane-hafen-v2-grundriss zeigen Fotoentwürfe. imsouane-registrierungsdiagnose zeigt zwei Passpunkte. osm_temp, terrain_full_check, terrain_map_tmp und ims_fit_check zeigen Karten-, Terrain- und Passungsversuche. imsouane-v3-grundriss und imsouane-hafen-nordabgleich stellen Modell- bzw. geografische Achsen dar. v4_slip_check zeigt die partielle Spiegelung. Kein Bild enthält vermessene Rampenecken. |
+| docs/uni · drei PDFs und ein XLSX | Aufgaben, Bewertung, Vorlesungsbeispiele und Punkteverteilung sind im [Kriterienabgleich](Bewertung.md) zugeordnet. README, AGENTS und .gitignore bilden die weiteren Dateien des Übergabepakets. |
+
+## Registrierung und Gegenprobe
+
+1. Die WGS84-Koordinaten aus dem GeoJSON mit pyproj und expliziter Reihenfolge Lon/Lat nach EPSG:32629 projizieren. Arbeitsnullpunkt bei −9,822° / 30,838° abziehen. VRML verwendet Y als Höhe. Das Vertikaldatum des Exports ist unbekannt.
+2. Am OSM-Molenumring fünf markante Punkte den Mittelpunkten entsprechender Steine im **Originalexport** zuordnen. Im nullbasierten OSM-Außenring entsprechen die Indizes 0, 1, 4, 7, 8 den Molensteinen 1, 24, 42, 56, 78. Diese manuelle Korrespondenz beschreibt Außenknick, Kopf, Innenknick und die beiden Wurzelseiten. Steine haben Ausdehnung und sind keine Vermessungsmarken.
+3. Für beide Vorzeichen der Determinante einen Ähnlichkeitstransform mit freier Rotation, einheitlichem Maßstab und Translation per kleinste Quadrate fitten. Der Fit aus den eingefrorenen Daten lautet näherungsweise **X = 114,323 − 0,963095·ΔE + 0,192696·ΔN**, **Z = −1,327 + 0,192696·ΔE + 0,963095·ΔN**. ΔE und ΔN sind UTM-Meter relativ zum Nullpunkt. Gitternord weist in Richtung (+0,1962 X, +0,9806 Z). Ein horizontaler UTM-Meter entspricht 0,98218 Szeneneinheiten.
+4. Die fünf Passpunkte liegen alle am selben Bauwerk. Das RMS beträgt **0,38 m** bei negativem Vorzeichen und **23,92 m** beim Gegenmodell. Der negative Wert der Determinante beschreibt die Basisumrechnung E/N → X/Z. Eine zusätzliche Spiegelung der Hafenelemente würde die registrierte Lage verändern.
+5. Das zurückgehaltene Molenfeuer des Originalexports (N89_Turm) liegt **0,87 m** vom OSM-Punkt entfernt. Eine zweite Kontrolle nutzt die Schnittlinie des Terrains bei Y=0,02 gegen 192 OSM-Küstenproben im Abstand von 5 m. Der kürzeste horizontale Abstand hat einen Median von **1,86 m**, das 95. Perzentil beträgt **6,44 m**. Ufer mit Tide, kantigem Modellnetz oder unklarer Kartierungszeit haben größere Abweichungen.
+
+| Zurückgehaltener Bereich | Proben | Molenpassung Median / P95 | Historische V3-Passung Median / P95 |
+|---|---:|---:|---:|
+| Westufer, ΔE < −30 m | 70 | 1,23 / 3,84 m | 1,39 / 2,64 m |
+| Ostufer, ΔE > 70 m | 46 | 1,06 / 9,66 m | 1,23 / 10,58 m |
+
+Die Streuung am Ostufer begrenzt, wie genau sich aus der Wasserlinie allein der Rampenfuß bestimmen lässt. Die Kontrollen sind vom Fit zurückgehalten. Ob der Spieleexport ursprünglich dieselben Kartendaten nutzte, ist unbekannt. Eine absolute Vermessungsgenauigkeit lässt sich daraus nicht ableiten.
+
+## Objektprüfung
+
+| Gegenstand | Ergebnis | Konsequenz für den nächsten Modellstand |
+|---|---|---|
+| Mole und Becken | Vereinfachte Achse vom Mittelpunkt der Wurzel über die Knickmitte zum Kopf misst in OSM ca. 82,5 m. Die ANP nennt 85 m. Die vier V3-Boote bei Y=0,1 liegen auf der geschützten Ostseite über nassem Terrain. In V4 liegen alle vier über trockenem Terrain. | Molenform beibehalten. Die OSM-Achse und die bauliche Gesamtlänge haben unterschiedliche Endpunktdefinitionen. Die Fahrt im Becken in Draufsicht prüfen. |
+| Zwei Türme | Der V3-Sockel des Wasserturms liegt im neuen Fit etwa 0,58 m vom OSM-Flächenschwerpunkt, der V3-Sockel des Molenfeuers etwa 1,24 m vom OSM-Punkt entfernt. Diese V3-Objekte stammen bereits aus OSM. | Wasserturm auf dem Kai und Licht am Molenkopf getrennt modellieren. Maße der Aufbauten benötigen zusätzliche Evidenz. |
+| Gebäude | Für alle 106 extrudierten Grundrisse enthält die CSV OSM-ID, Fläche, Seiten des kleinsten gedrehten Rechtecks, Azimut der langen Seite, Modellhöhe, Geschossangabe und Randabstand. Die historische V3-Transformation ist aus den zugeordneten Schwerpunkten rekonstruierbar (0,99472 Einheiten/m). Bei dieser Rücktransformation liegen die Polygonränder innerhalb der Rundung von 0,0001 m auf ihrer OSM-Vorlage. | Die Übertragung der Umrisse ist konsistent. Nur zwei Objekte tragen Geschosse, keines eine Höhe. Lange Rechteckseite bei annähernd quadratischen Bauten ist als Gebäuderichtung schwach bestimmt. |
+| Ortslage und Überlappung | Bei Anwendung des neuen **lokalen Molenfits** auf die bestehenden V3-Baukörper beträgt der Schwerpunktversatz zur OSM-Vorlage im Median 7,69 m, maximal 10,98 m. Die Richtung der beiden Transformationsbasen unterscheidet sich um ca. 0,14°. Die Grundrisse 557505334 und 880096789 überdecken sich im Modell auf ca. 99 m². Letzterer trägt layer=1. | Zusätzliche unabhängige Punkte im Dorf suchen, bevor Häuser versetzt werden. Überdeckung als möglichen mehrstöckigen Gebäudeteil prüfen. Der Fitunterschied ist keine gemessene Abweichung eines realen Hauses. |
+| Rampe und Kai | In V3 liegen die 278 gespeicherten Slip-Stützpunkte ca. 0,12 Y-Einheiten über dem Terrain. In V4 liegen 263 davon mehr als 0,01 Einheiten darunter, maximal 4,37. Planare Slipfläche im Molenfit ca. 1.824 m² gegenüber 1.700 m² bei ANP. Horizontaler Mindestabstand zum separat modellierten Kai-Belag: 18,53 m in V3 und 22,93 m in V4. | Flächengröße als Plausibilitätsmaß nutzen. Den Weg zwischen den beiden Modellflächen, die Slipoberkante und die Wasseranbindung gesondert bestimmen. Eine ebene Draufsicht misst weder die geneigte Oberfläche noch die Lücke im realen Hafen. |
+| Fischerboote | V3-Grundrumpf 5,80 × 1,82 lokale Einheiten vor Instanzskalierung. 36 Rampenboote und vier Wasserboote. JICA nennt für die historischen Planungsboote 4,5–5,0 × 1,8–2,0 m. | Instanzmaßstab einbeziehen. Die Fischerboote unterstützen die Ortsdarstellung, die vier interaktiven Segelboote sind eine eigene Aufgabe. |
+
+**Schutz des Terrains.** Der vollständige DEF-Block N1_Gelande einschließlich Koordinaten, Indizes, Normalen und Farben ist in allen sieben WRL-Dateien bytegleich. Die Vorfahren sind eine reine Group oder die Szenenwurzel. Das Skript bricht bei verändertem Originalhash, veränderter Terrain-Nutzlast oder zusätzlichem transformierendem Elternknoten ab. Die Prüfungen zu Gebäudehöhen in der CSV beziehen sich auf die Fußpunkte der Wände an den Polygon-Ecken. Für die bauliche Freigabe müssen später auch Sockel, Flächeninneres und alle Anschlüsse untersucht werden.
+
+## Nächster geometrischer Arbeitsschritt
+
+V3 als Ausgangsansicht wählen und den neuen Nordplan danebenlegen. Zuerst Rampenkopf, Rampenfuß, Kaimauer und Zufahrt in datierten Referenzen identifizieren. Einen vermessenen oder rechtmäßig nutzbaren aktuellen Grundriss mit mindestens einem zurückgehaltenen Kontrollpunkt heranziehen. Falls nur Schrägfotos vorliegen, Kamera und gemeinsame sichtbare Punkte angeben, Ecken als Bereiche erfassen und die Lageunsicherheit am Objekt mitführen. Das historische JICA-Schema trennt Hafenfläche und Zufahrt, beschreibt aber einen Entwurf. Bis zur Klärung bleibt die Slipanlage eine rekonstruierte Annahme.
+
+Für den Bau die freigegebenen Außenringe gemeinsam mit derselben Matrix nach X/Z abbilden. Grundrisse in metrischer Projektion messen, Y auf den originalen indizierten Terrain-Dreiecken baryzentrisch interpolieren. Fundamente an mehreren Rand- und Innenpunkten anpassen. Höhen nach Datenquelle staffeln (vermessene Höhe, Geschossannahme, Foto-Schätzung). Bei der Extrusion den Flächenumlauf nach der Basisumrechnung prüfen und OSM-ID im DEF-Namen erhalten. Erst nach gemeinsamer Prüfung der Hafenobjekte den Stand als neue Arbeitsfassung speichern. Die [Quellenauswahl](Quellen.md) dokumentiert, welche Daten bereits verwendet wurden.

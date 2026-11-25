@@ -1,0 +1,190 @@
+{
+  "crs": "EPSG:32629",
+  "originEN": [
+    421393.2623335182,
+    3411937.549267721
+  ],
+  "originLonLat": [
+    -9.822,
+    30.838
+  ],
+  "formula": "[X,Z] = ([E,N]-originEN) @ matrix + offset; Y up",
+  "matrix": [
+    [
+      -0.9630951196065229,
+      0.19269635435250942
+    ],
+    [
+      0.19269635435250937,
+      0.963095119606523
+    ]
+  ],
+  "offset": [
+    114.3226557574802,
+    -1.3274690235365227
+  ],
+  "units_per_grid_m": 0.9821833303363738,
+  "fit_controls": [
+    {
+      "way_vertex_zero_based": 0,
+      "rock_number": 1,
+      "residual_m": 0.439
+    },
+    {
+      "way_vertex_zero_based": 1,
+      "rock_number": 24,
+      "residual_m": 0.329
+    },
+    {
+      "way_vertex_zero_based": 4,
+      "rock_number": 42,
+      "residual_m": 0.44
+    },
+    {
+      "way_vertex_zero_based": 7,
+      "rock_number": 56,
+      "residual_m": 0.426
+    },
+    {
+      "way_vertex_zero_based": 8,
+      "rock_number": 78,
+      "residual_m": 0.222
+    }
+  ],
+  "fit_rms_m_by_sign": {
+    "-1": 0.3807522058560858,
+    "1": 23.91632274129439
+  },
+  "beacon_check_m": 0.8736897891343187,
+  "coast_window_EN_relative_m": [
+    -140.0,
+    -130.0,
+    200.0,
+    180.0
+  ],
+  "coast_samples_5m": 192,
+  "coast_median_m": 1.856791389570956,
+  "coast_p95_m": 6.441556083899224,
+  "terrain_sha256": "4b121ed528cfc9d6ec5211ac91dec882afd621905693df3422a388d07e214e60",
+  "terrain_points": 9023,
+  "terrain_faces": 17430,
+  "scenes": {
+    "data/original/imsouane-szene.wrl": {
+      "sha256": "fdf1c8de61711a849c03aec595fd3ef0a6e2e804864d4f0b19973628843d028b",
+      "bytes": 5222067,
+      "viewpoints": 2,
+      "shapes": 429
+    },
+    "scenes/archive/referenzlayer.wrl": {
+      "sha256": "eaa89bea6d1a96916101136cc7750893d84ab2b272ea58f560e3a87303ae288a",
+      "bytes": 2007240,
+      "viewpoints": 2,
+      "shapes": 9
+    },
+    "scenes/archive/v1.wrl": {
+      "sha256": "97f94370649df5176085260bdca04cead9db68f27f72a42a13c3d0d6083144da",
+      "bytes": 4061063,
+      "viewpoints": 6,
+      "shapes": 760
+    },
+    "scenes/archive/v2.wrl": {
+      "sha256": "b1f4ec3d2b8fcb43c2388e367c3e86d648ca1ac1b1e5d8ac302a921c8c4eeb4d",
+      "bytes": 4412372,
+      "viewpoints": 7,
+      "shapes": 639
+    },
+    "scenes/archive/v3-osm.wrl": {
+      "sha256": "78512b87e7ba6aaffd92a54302b3fa1d5436b448bf1272c7f9b9dbd4cbe042ac",
+      "bytes": 3050547,
+      "viewpoints": 6,
+      "shapes": 541
+    },
+    "scenes/archive/v4-korrigiert.wrl": {
+      "sha256": "1fd39267e00409d3273d987ed1247a91ce394bcf39879dbef3708e6e1266f4d3",
+      "bytes": 3050880,
+      "viewpoints": 6,
+      "shapes": 541
+    },
+    "scenes/miniprojekt.wrl": {
+      "sha256": "78512b87e7ba6aaffd92a54302b3fa1d5436b448bf1272c7f9b9dbd4cbe042ac",
+      "bytes": 3050547,
+      "viewpoints": 6,
+      "shapes": 541
+    }
+  },
+  "v3_osm_buildings": 106,
+  "v3_building_fit_rms_m": 2.3253148569347696e-06,
+  "v3_building_matrix": [
+    [
+      -0.9748970114184434,
+      0.1976179287153963
+    ],
+    [
+      0.19761792871539632,
+      0.9748970114184433
+    ]
+  ],
+  "v3_building_offset": [
+    114.10931016007159,
+    -1.5122417601802454
+  ],
+  "building_overlaps_m2": [
+    [
+      "557505334",
+      "880096789",
+      98.98
+    ]
+  ],
+  "harbour": {
+    "V3": {
+      "slip_area_map_m2": 1824.180298626788,
+      "slip_to_quay_gap_m": 18.534706356555823,
+      "slip_terrain_delta_y_min_max": [
+        0.1199950999999988,
+        0.12000479460319968
+      ],
+      "slip_vertices_below_ground": 0,
+      "boats_y_0_1": 4,
+      "boats_y_0_1_on_dry_ground": 0,
+      "slip_building_overlaps_m2": {}
+    },
+    "V4": {
+      "slip_area_map_m2": 1824.1802986267885,
+      "slip_to_quay_gap_m": 22.931274393866904,
+      "slip_terrain_delta_y_min_max": [
+        -4.3669148,
+        0.3073741230932505
+      ],
+      "slip_vertices_below_ground": 263,
+      "boats_y_0_1": 4,
+      "boats_y_0_1_on_dry_ground": 4,
+      "slip_building_overlaps_m2": {}
+    }
+  },
+  "coast_holdouts": {
+    "Westufer": {
+      "Molenpassung": {
+        "n": 70,
+        "median_m": 1.2269500167980338,
+        "p95_m": 3.842487252664782
+      },
+      "V3": {
+        "n": 70,
+        "median_m": 1.3878983163767473,
+        "p95_m": 2.637834040505671
+      }
+    },
+    "Ostufer": {
+      "Molenpassung": {
+        "n": 46,
+        "median_m": 1.059558996125942,
+        "p95_m": 9.659519463957828
+      },
+      "V3": {
+        "n": 46,
+        "median_m": 1.2346652168883385,
+        "p95_m": 10.582279416406825
+      }
+    }
+  }
+}

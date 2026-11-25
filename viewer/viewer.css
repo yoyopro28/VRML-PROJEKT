@@ -1,0 +1,28 @@
+* { box-sizing: border-box }
+:root { color-scheme: light; font-family: "Source Sans 3", "Segoe UI", sans-serif; color: #193a3d; background: #eff2ed }
+body { margin: auto; max-width: 1800px; }
+header, nav, footer { display: flex; align-items: center; gap: 24px; padding: 16px clamp(16px, 3vw, 52px) }
+header { justify-content: space-between; background: #123e42; color: #fff; padding-block: 20px }
+header p, small, label { font-size: .78rem; font-weight: 600; }
+header p { color: #b9d3c9; letter-spacing: .13em; margin: 0 0 6px }
+h1 { font-family: "Baskervville", Georgia, serif; font-weight: 400; font-size: clamp(1.65rem, 3vw, 2.4rem); margin: 0 }
+a { color: inherit; text-underline-offset: .2rem }
+header a { font-size: .92rem }
+main { display: flex; flex-direction: column; }
+nav { background: #f9faf6; flex-wrap: wrap; gap: 12px 24px }
+label { display: grid; gap: 4px }
+select { padding: 6px 26px 6px 8px; font: inherit; font-size: .92rem; color: #193a3d; background: white; border: 1px solid #9eafab; border-radius: 4px; max-width: 100% }
+.check { display: flex; align-items: center; margin-top: 16px; font-size: .9rem; }
+section { position: relative; background: #223a42; }
+x3d-canvas { display: block; width: 100%; height: clamp(330px, calc(100dvh - 255px), 1100px); }
+.compass, #status { position: absolute; color: #143d40; background: #fffffff2; border-radius: 4px; pointer-events: none }
+.compass { right: 20px; top: 16px; width: 48px; text-align: center; padding: 5px; }
+.compass b { font-size: .72rem; }
+#arrow { display: block; line-height: 24px; font-size: 25px; transform-origin: center }
+#status { bottom: 12px; left: 16px; padding: 6px 10px; font-size: .85rem; }
+footer { flex-wrap: wrap; gap: 14px 35px; }
+footer small, footer strong { display: block }
+footer small { color: #4b6261; margin-bottom: 4px }
+footer strong { font: .9rem Consolas, monospace }
+footer a { margin-left: auto; font-size: .78rem }
+@media (max-width: 660px) { header, nav, footer { padding: 12px 16px } nav { gap: 8px }.check { margin: 0 } footer a { margin-left: 0 } header a { font-size: .78rem } }
