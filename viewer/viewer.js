@@ -53,8 +53,11 @@ async function start() {
       viewpoints = Array.from(scene.rootNodes).filter(node => node.getNodeTypeName()==="Viewpoint");
       const plan = scene.createNode("Viewpoint");
       plan.description = "Hafen · Gitternord oben";
-      plan.position = new X3D.SFVec3f(75,270,35);
-      plan.centerOfRotation = new X3D.SFVec3f(75,0,35);
+      // Centre the common north view on the port window in local UTM metres.
+      const portX = registration.offset[0]+80.5*a+73*c;
+      const portZ = registration.offset[1]+80.5*b+73*d;
+      plan.position = new X3D.SFVec3f(portX,423,portZ);
+      plan.centerOfRotation = new X3D.SFVec3f(portX,0,portZ);
       plan.orientation = northView;
       viewpoints.push(plan);
       scene.rootNodes.push(plan);

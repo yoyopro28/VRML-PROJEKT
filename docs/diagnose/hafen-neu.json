@@ -1,0 +1,206 @@
+{
+  "original_sha256": "fdf1c8de61711a849c03aec595fd3ef0a6e2e804864d4f0b19973628843d028b",
+  "plan": {
+    "fit_m": [
+      0.8,
+      0.64,
+      0.59,
+      0.37
+    ],
+    "m_per_px": 0.1639846097163448,
+    "beacon_holdout_m": 20.528856923021078
+  },
+  "buildings": {
+    "way/331035551": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        4.32,
+        5.47
+      ],
+      "length_m": 13.84,
+      "width_m": 9.31,
+      "azimuth_grid_deg_mod_180": 91.2,
+      "centre_relative_EN_m": [
+        75.51,
+        95.0
+      ]
+    },
+    "way/331035554": {
+      "wall_height_estimated_y": 4.9,
+      "terrain_y_range": [
+        6.02,
+        8.54
+      ],
+      "length_m": 25.01,
+      "width_m": 14.94,
+      "azimuth_grid_deg_mod_180": 100.3,
+      "centre_relative_EN_m": [
+        81.33,
+        112.47
+      ]
+    },
+    "way/331035555": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        10.23,
+        12.31
+      ],
+      "length_m": 25.2,
+      "width_m": 14.03,
+      "azimuth_grid_deg_mod_180": 39.2,
+      "centre_relative_EN_m": [
+        104.17,
+        143.5
+      ]
+    },
+    "way/331040206": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        10.35,
+        11.42
+      ],
+      "length_m": 9.16,
+      "width_m": 6.25,
+      "azimuth_grid_deg_mod_180": 103.8,
+      "centre_relative_EN_m": [
+        161.56,
+        204.01
+      ]
+    },
+    "way/331040207": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        9.21,
+        10.79
+      ],
+      "length_m": 27.16,
+      "width_m": 10.69,
+      "azimuth_grid_deg_mod_180": 12.4,
+      "centre_relative_EN_m": [
+        169.38,
+        191.31
+      ]
+    },
+    "way/331040208": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        6.25,
+        7.04
+      ],
+      "length_m": 9.51,
+      "width_m": 6.51,
+      "azimuth_grid_deg_mod_180": 92.8,
+      "centre_relative_EN_m": [
+        105.73,
+        107.36
+      ]
+    },
+    "way/331040209": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        8.36,
+        9.52
+      ],
+      "length_m": 25.37,
+      "width_m": 14.42,
+      "azimuth_grid_deg_mod_180": 8.3,
+      "centre_relative_EN_m": [
+        113.71,
+        174.64
+      ]
+    },
+    "way/331040210": {
+      "wall_height_estimated_y": 3.7,
+      "terrain_y_range": [
+        9.77,
+        12.35
+      ],
+      "length_m": 79.17,
+      "width_m": 8.07,
+      "azimuth_grid_deg_mod_180": 98.5,
+      "centre_relative_EN_m": [
+        101.52,
+        212.86
+      ]
+    },
+    "way/331040211": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        7.49,
+        12.14
+      ],
+      "length_m": 22.64,
+      "width_m": 14.78,
+      "azimuth_grid_deg_mod_180": 9.9,
+      "centre_relative_EN_m": [
+        51.97,
+        209.96
+      ]
+    },
+    "way/331040212": {
+      "wall_height_estimated_y": 3.5,
+      "terrain_y_range": [
+        6.86,
+        11.0
+      ],
+      "length_m": 82.38,
+      "width_m": 14.46,
+      "azimuth_grid_deg_mod_180": 8.6,
+      "centre_relative_EN_m": [
+        41.13,
+        157.55
+      ]
+    },
+    "way/556195831": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        4.53,
+        9.67
+      ],
+      "length_m": 19.01,
+      "width_m": 14.08,
+      "azimuth_grid_deg_mod_180": 84.5,
+      "centre_relative_EN_m": [
+        148.23,
+        148.02
+      ]
+    },
+    "way/556195833": {
+      "wall_height_estimated_y": 3.4,
+      "terrain_y_range": [
+        7.86,
+        10.79
+      ],
+      "length_m": 11.42,
+      "width_m": 7.15,
+      "azimuth_grid_deg_mod_180": 91.6,
+      "centre_relative_EN_m": [
+        161.2,
+        168.67
+      ]
+    }
+  },
+  "slip_area_m2": 1714.2,
+  "slip_toe_terrain_y": [
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11,
+    -0.11
+  ],
+  "quay_top_y": 3.7,
+  "boats_illustrative": 36,
+  "tower_radius_scene": 2.3
+}

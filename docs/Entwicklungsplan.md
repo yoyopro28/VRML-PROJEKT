@@ -1,6 +1,8 @@
 # Entwicklungsplan · Hafen von Imsouane
 Arbeitsstand 25. November 2026. Modellziel ist ein wiedererkennbarer Fischereihafen auf dem gelieferten Spieleterrain. Der geografische Vergleich bezieht sich auf den mitgelieferten OSM-Stand. Historische Hafenfotos und die ANP-Beschreibung haben eigene Bezugsjahre.
 
+Der [Hafenvergleich](Hafenvergleich.md) dokumentiert die Umsetzung des vierten Arbeitsschritts und die weiterhin offenen Gebäudefunktionen, Höhen und Westzeilen. Der folgende Plan und die Fehleranalyse beschreiben die Entscheidungen vor dem Neubau.
+
 | Reihenfolge | Arbeit | Abnahmekriterium |
 |---|---|---|
 | 1 · Bestand | Originalpaket als lokalen Git-Commit sichern. Alle WRL-Versionen, Bilddiagnosen, GeoJSON, Altskript, drei PDFs und Bewertungsbogen lesen. | Dateihashes, Terrain-Knoten einschließlich seiner Eltern und Versionsunterschiede nachvollziehbar. |

@@ -106,10 +106,10 @@
       "shapes": 541
     },
     "scenes/miniprojekt.wrl": {
-      "sha256": "78512b87e7ba6aaffd92a54302b3fa1d5436b448bf1272c7f9b9dbd4cbe042ac",
-      "bytes": 3050547,
-      "viewpoints": 6,
-      "shapes": 541
+      "sha256": "a965b0f27a721650210d06cec7ed11c90c8bc8460cac37251e18311e9b0b2039",
+      "bytes": 3988567,
+      "viewpoints": 5,
+      "shapes": 467
     }
   },
   "v3_osm_buildings": 106,

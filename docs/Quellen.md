@@ -1,5 +1,7 @@
 # Quellen, Datenstand und Nutzung
 
+Die für die Rekonstruktion ausgewerteten Google-Maps-Ansichten, das Schrägluftbild, das Foto vom Wasser, die JICA-Detailblätter und die Ergebnisse der Gebäudedatenabfragen stehen im [Bildvergleich mit Zuordnung am Bauwerk](Hafenvergleich.md).
+
 | Grundlage | Anwendung und Grenzen | Herkunft und Nutzungsstand |
 |---|---|---|
 | OpenStreetMap, lokales GeoJSON | Overpass-Turbo-Export laut Dateikopf vom 25.11.2026, 10:28:56 UTC. 224 Features, davon 116 Polygone, 74 Linien und 34 Punkte. Horizontale Gebäude-, Wege- und Hafenbezüge. 107 Gebäude-Tags, zwei Geschossangaben, keine height-Angabe. | © OpenStreetMap contributors, ODbL. Namensnennung im Plan, Viewer und generierten WRL. [Lizenz und Namensnennung](https://www.openstreetmap.org/copyright) |

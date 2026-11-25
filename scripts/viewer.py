@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = [ROOT / name for name in (
     "viewer", "scenes", "node_modules/x_ite/dist", "data/original/imsouane-szene.wrl",
-    "docs/diagnose/registrierung.json", "docs/diagnose/nordabgleich.png", "docs/diagnose/osm-prueflinien.wrl")]
+    "docs/diagnose/registrierung.json", "docs/diagnose/nordabgleich.png",
+    "docs/diagnose/hafen-neu.png", "docs/diagnose/osm-prueflinien.wrl")]
 
 
 class ViewerHandler(SimpleHTTPRequestHandler):

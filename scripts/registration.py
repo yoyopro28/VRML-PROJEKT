@@ -22,6 +22,7 @@ ARCHIVE = ROOT / "scenes/archive"
 PROJECT = Transformer.from_crs(4326, 32629, always_xy=True)
 ORIGIN = np.array(PROJECT.transform(-9.822, 30.838))
 NUM = r"[-+\d.eE]+"
+MOLE_CONTROLS = [(0, 1), (1, 24), (4, 42), (7, 56), (8, 78)]
 TOKEN = re.compile(rb'#[^\r\n]*|"(?:\\.|[^"\\])*"|[{}]')
 
 
@@ -160,7 +161,7 @@ def main():
     # Hand-identified homologous corners of the perimeter; rock numbers, not array order.
     rocks = {int(m[1]): np.array([float(m[2]), float(m[3])]) for m in
              re.finditer(r"DEF N\d+_Hafenmole_(\d+) Transform \{\s+translation (\S+) \S+ (\S+)", source)}
-    pairs = [(0, 1), (1, 24), (4, 42), (7, 56), (8, 78)]
+    pairs = MOLE_CONTROLS
     mole = geo["way/680020276"]
     src = mole[[a for a, b in pairs]]
     dst = np.array([rocks[b] for a, b in pairs])
