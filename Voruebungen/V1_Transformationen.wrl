@@ -4,7 +4,8 @@
 # die scaleOrientation um Y aendern. Winkel in allen rotation-Feldern: Radiant.
 DEF Gesamt Transform {
   translation 0 0 0       # Versuch A: 3 0 0
-  rotation 1 1 1 0.785  # Originalachse; Versuch B: 0 1 0 1.57079633
+  # Originalrichtung (1,1,1), als VRML97-Einheitsachse durch sqrt(3) geteilt.
+  rotation 0.5773502692 0.5773502692 0.5773502692 0.785  # B: 0 1 0 1.57079633
   children [
     DEF Kugelraum Transform {
       translation 1 0 -10  # Versuch C: 4 0 -10

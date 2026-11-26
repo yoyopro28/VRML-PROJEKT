@@ -1,0 +1,207 @@
+% !TEX root = ../main.tex
+\thema{V.2a und b}{Das offene Prisma aus sechs Punkten lesen}
+
+In \datei{meinZweitesVRML.wrl} zählt die Punktliste ab null. Die Punkte
+\(A,B,C\) liegen in der Ebene \(z=0\). Eine Verschiebung um \((0,0,1)\)
+führt zu den zugehörigen Punkten \(D,E,F\). Daraus ergeben sich die neun
+Kanten des vollständigen Prismas.
+
+\begin{center}
+\begin{minipage}{.43\linewidth}\centering
+\begin{tikzpicture}[x={(2.6cm,0cm)},y={(0cm,2.4cm)},z={(-1.1cm,-.85cm)}]
+  \coordinate (A) at (0,0,0); \coordinate (B) at (1,0,0);
+  \coordinate (C) at (0,1,0); \coordinate (D) at (0,0,1);
+  \coordinate (E) at (1,0,1); \coordinate (F) at (0,1,1);
+  \fill[salbei] (B)--(C)--(F)--(E)--cycle;
+  \draw[kante,dashed] (B)--(A)--(C) (A)--(D);
+  \draw[kante,thick] (B)--(C)--(F)--(E)--cycle (F)--(D)--(E);
+  \foreach \p/\pos in {A/left,B/right,C/above,D/below left,E/below,F/left}
+    \fill[see] (\p) circle[radius=1.2pt] node[\pos,black] {\(\p\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.53\linewidth}\centering\small
+\begin{tabular}{@{}rlrl@{}}\toprule
+Index & \(z=0\) & Index & \(z=1\)\\\midrule
+0 & \(A=(0,0,0)\) & 3 & \(D=(0,0,1)\)\\
+1 & \(B=(1,0,0)\) & 4 & \(E=(1,0,1)\)\\
+2 & \(C=(0,1,0)\) & 5 & \(F=(0,1,1)\)\\\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+Die Rohdatei enthält das Dreieck \(ACB\) und die Vierecke \(ABED\) und
+\(BCFE\). Im Schrägbild ist \(BCFE\) eingefärbt.
+
+\teil{V.2b · Welche Seiten sieht die Kamera?}
+Das Auge liegt bei \(O=(0,0,10)\), der Blick zeigt entlang \(-Z\), oben ist
+\(+Y\). Bei \texttt{ccw TRUE} kennzeichnet ein Umlauf gegen den Uhrzeigersinn
+die Vorderseite, wenn man von außen auf sie blickt. Für einen Flächenpunkt
+\(P\) und eine nach außen gerichtete Normale \(n\) zeigt
+\(n\cdot(O-P)>0\), dass das Auge vor der Fläche liegt.
+
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Fläche & \(P\) & \(n\) & \(n\cdot(O-P)\) & Sicht von \(O\)\\\midrule
+\(ACB\) & \(A\) & \((0,0,-1)\) & \(-10\) & Rückseite\\
+\(ABED\) & \(A\) & \((0,-1,0)\) & \(0\) & Kante\\
+\(BCFE\) & \(B\) & \((1,1,0)\) & \(-1\) & Rückseite\\\bottomrule
+\end{tabular}
+\end{center}
+
+Im Original ist \texttt{\#solid FALSE} auskommentiert. Mit dem Standardwert
+\texttt{TRUE} blendet der Viewer die Rückseiten aus. Die dritte Fläche
+erscheint kantegenau und hat keine sichtbare Bildfläche.
+In \datei{V2_Offene_Flaechen.wrl} ist das Kommentarzeichen entfernt.
+\texttt{solid FALSE} macht die Rückseiten sichtbar. Durch Drehen der
+unveränderten Rohszene lassen sich alle drei Vorderseiten gleichzeitig betrachten.
+
+\begin{center}
+\aufnahme{.318\linewidth}{prisma-einseitig}{23mm}{Original\\Standardansicht}\hfill
+\aufnahme{.318\linewidth}{prisma-beidseitig}{23mm}{\texttt{solid FALSE}\\Gleicher Blick}\hfill
+\aufnahme{.318\linewidth}{prisma-gedreht}{23mm}{Original gedreht\\Drei Vorderseiten}
+\end{center}
+
+\clearpage
+\thema{V.2c}{Das Prisma mit zwei Flächen schließen}
+Ein Dreiecksprisma hat zwei Dreiecke und drei Vierecke. Der Rohdatei fehlen
+der dreieckige Deckel \(DEF\) und die Seitenwand durch \(A,D,F,C\).
+Die Reihenfolge der Indizes lässt sich aus der Lage des Innenraums bestimmen.
+
+\teil{Deckel in der Ebene \(z=1\)}
+Im Inneren gilt \(z<1\). Die Außennormale des Deckels zeigt deshalb nach \(+Z\).
+Vom Eckpunkt \(D\) aus sind die Kantenvektoren
+\[
+ E-D=(1,0,0),\qquad F-D=(0,1,0).
+\]
+Das Kreuzprodukt \((E-D)\times(F-D)=(0,0,1)\) zeigt nach außen.
+Daraus folgt der Umlauf \(D\to E\to F\) mit den Indizes \texttt{3 4 5 -1}.
+
+\teil{Seitenwand in der Ebene \(x=0\)}
+Der Innenraum liegt auf der Seite \(x>0\), die Außennormale zeigt nach \(-X\).
+Die beiden Nachbarn von \(A\) auf der Wand sind \(D\) und \(C\).
+\[
+ D-A=(0,0,1),\qquad C-A=(0,1,0),\qquad (D-A)\times(C-A)=(-1,0,0).
+\]
+Durchläuft man den Rand in dieser Orientierung, erhält man
+\(A\to D\to F\to C\) und damit \texttt{0 3 5 2 -1}.
+
+\teil{Umsetzung im IndexedFaceSet}
+Die ersten drei Indexfolgen kommen aus dem Handout. Die letzten beiden
+schließen die Öffnungen. Auszug aus \datei{V2_Prisma.wrl}:
+\lstinputlisting[firstline=14,lastline=20,gobble=6]{V2_Prisma.wrl}
+Der Wert \(-1\) beendet jeweils ein Polygon. Als Kontrolle dient die Kantenliste:
+Jede der neun ungerichteten Kanten kommt in genau zwei Flächen vor. Auf der
+gemeinsamen Kante laufen die beiden Ränder in entgegengesetzter Richtung,
+etwa \(B\to C\) auf \(BCFE\) und \(C\to B\) auf \(ACB\).
+
+\begin{center}
+\begin{tikzpicture}[x=1.45cm,y=1.05cm,>=stealth]
+  \begin{scope}
+    \fill[salbei] (0,0)--(1.6,0)--(0,1.25)--cycle;
+    \draw[kante,->] (0,0)--(1.6,0);
+    \draw[kante,->] (1.6,0)--(0,1.25);
+    \draw[kante,->] (0,1.25)--(0,0);
+    \node[left] at (0,0) {$D$}; \node[right] at (1.6,0) {$E$};
+    \node[above] at (0,1.25) {$F$};
+    \node[below,font=\small\sffamily] at (.8,-.25) {Deckel von außen ($+Z$)};
+  \end{scope}
+  \begin{scope}[xshift=6cm]
+    \fill[salbei] (0,0) rectangle (1.6,1.25);
+    \draw[kante,->] (0,0)--(1.6,0);
+    \draw[kante,->] (1.6,0)--(1.6,1.25);
+    \draw[kante,->] (1.6,1.25)--(0,1.25);
+    \draw[kante,->] (0,1.25)--(0,0);
+    \node[left] at (0,0) {$A$}; \node[right] at (1.6,0) {$D$};
+    \node[right] at (1.6,1.25) {$F$}; \node[left] at (0,1.25) {$C$};
+    \node[below,font=\small\sffamily] at (.8,-.25) {Seitenwand von außen ($-X$)};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+\thema{V.2d}{Die Kegelspitze auf der Seitenfläche platzieren}
+Die Kegelspitze soll den Mittelpunkt der Fläche \(BCFE\) berühren. Der
+Grundkreis soll parallel zu dieser Fläche liegen. Für die Darstellung sind
+die Kegelhöhe \(h=0{,}5\) und der Grundkreisradius \(r=0{,}2\) frei gewählt.
+
+\teil{Kontaktpunkt und Außennormale}
+\(B\) und \(F\) sind gegenüberliegende Ecken des Rechtecks. Sein Mittelpunkt ist
+\[
+ M=\frac{B+F}{2}=\frac{(1,0,0)+(0,1,1)}{2}
+   =\left(\tfrac12,\tfrac12,\tfrac12\right).
+\]
+Alle vier Eckpunkte erfüllen \(x+y=1\). Im Prisma gilt \(x+y\leq1\).
+Für die Außenrichtung verwenden wir die Kanten \(C-B=(-1,1,0)\) und
+\(E-B=(0,0,1)\). Ihr Kreuzprodukt ist \((1,1,0)\). Nach Normierung folgt
+\(n=(1,1,0)/\sqrt{2}\).
+
+\teil{Drehung und Verschiebung berechnen}
+Die lokale Spitze liegt bei \((0,h/2,0)\). Ihre Achse \(+Y\) soll vom
+Kegelmittelpunkt \(K\) in Richtung \(-n\) zur Fläche zeigen. Bei einer Drehung
+um \(+Z\) gilt
+\[
+ R_z(\theta)(0,1,0)=(-\sin\theta,\cos\theta,0)
+ =\tfrac1{\sqrt2}(-1,-1,0)
+ \quad\Longrightarrow\quad \theta=135^\circ=\tfrac{3\pi}{4}.
+\]
+Von \(M\) aus liegt der Transform-Ursprung eine halbe Kegelhöhe nach außen:
+\[
+ K=M+\tfrac h2\,n=
+ \left(\tfrac12+\tfrac{0{,}25}{\sqrt2},\;
+       \tfrac12+\tfrac{0{,}25}{\sqrt2},\;\tfrac12\right).
+\]
+\lstinputlisting[firstline=42,lastline=43,gobble=2]{V2_Prisma.wrl}
+\lstinputlisting[firstline=47,lastline=47,gobble=6]{V2_Prisma.wrl}
+
+\begin{center}
+\aufnahme{.35\linewidth}{kegel-kontakt}{34mm}{Kontakt im VRML-Viewer}\hfill
+\begin{minipage}[t]{.60\linewidth}\vspace{0pt}
+\textbf{Geometrische Probe.}
+Die transformierte Spitze liegt bei \(K-\tfrac h2 n=M\).
+Der Grundkreis steht senkrecht auf der Achse \(n\) und liegt damit parallel zu
+\(BCFE\). Jeder Querschnitt im positiven axialen Abstand \(s\) von der Spitze hat
+auch den Abstand \(s\) von der Fläche. Nur die Spitze erreicht die Ebene.
+\end{minipage}
+\end{center}
+
+\clearpage
+\thema{V.2e und f}{Eine Geometrie an zwei Orten verwenden}
+Das zweite Prisma soll die Höhe 2 haben, und seine Ecke \(E\) soll im
+Weltpunkt \((10,10,1)\) liegen. Die Höhe ist hier der senkrechte Abstand
+der Dreiecksebenen. Beide stehen senkrecht auf der Z-Achse.
+
+\teil{V.2e · Skalieren, dann verschieben}
+Der ursprüngliche Abstand beträgt 1. Daher verdoppelt der
+Skalierungsoperator \(S=\operatorname{diag}(1,1,2)\) die Z-Koordinate.
+Die Translation \(t\) berechnet sich aus der Zielbedingung für \(E=(1,0,1)\):
+\begin{align*}
+ SE&=(1,0,2),\\
+ t&=E_{\mathrm{Ziel}}-SE=(10,10,1)-(1,0,2)=(9,10,-1),\\
+ p'&=Sp+t=(x+9,\,y+10,\,2z-1).
+\end{align*}
+Einsetzen liefert \(E'=(10,10,1)\). Die Dreiecksebenen liegen bei \(z'=-1\)
+und \(z'=1\); ihr Abstand ist genau 2.
+Die Datei \datei{V2_Wiederverwendung.wrl} benennt das erste grüne
+\texttt{Shape} mit \texttt{DEF Prisma}. Der zweite Transform-Knoten
+greift über \texttt{USE} auf dasselbe Objekt zu:
+\lstinputlisting[firstline=35]{V2_Wiederverwendung.wrl}
+
+\teil{V.2f · Ein Farbwert je Instanz}
+Mit \texttt{USE} teilen beide Platzierungen auch dasselbe Material.
+Für zwei Farben definiert \datei{V2_Prisma.wrl} den Knotentyp
+\texttt{Prisma} mit dem Feld \texttt{farbe}. Die Zeile
+\texttt{diffuseColor IS farbe} verbindet den Parameter mit dem Material.
+Die Geometriebeschreibung steht einmal im Prototyp.
+\lstinputlisting[firstline=4,lastline=8]{V2_Prisma.wrl}
+Die erste Instanz liegt am Ursprung und erhält Grün. Die zweite erhält Rot
+und steht unter der oben berechneten Transformation.
+\lstinputlisting[firstline=37,lastline=37]{V2_Prisma.wrl}
+\lstinputlisting[firstline=53,lastline=55,gobble=2]{V2_Prisma.wrl}
+
+\medskip\hrule\smallskip
+{\footnotesize\textbf{Quellen und Bearbeitung.}
+HS RheinMain, \emph{VRML-Miniprojekt}, WS 26, Aufgaben V.1--V.2, S.~1--3,
+mit \datei{meinErstesVRML.wrl} und \datei{meinZweitesVRML.wrl}.
+Knoten und Felder gemäß
+\href{https://www.web3d.org/documents/specifications/14772/V2.0/part1/nodesRef.html}{Web3D, VRML97 Node Reference}.
+Viewer-Aufnahmen aus der geprüften Referenzfassung (X\_ITE). Szenen, Herleitungen
+und LaTeX-Fassung wurden mit Unterstützung von Codex ausgearbeitet.\par}

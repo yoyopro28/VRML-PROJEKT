@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[T1]{fontenc}\fi
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,tikz,listings,fancyhdr}
+\usepackage[margin=22mm,top=24mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Computergrafik: VRML-Vorübungen V.1 und V.2},pdfauthor={}}
+\definecolor{tinte}{HTML}{19383E}
+\definecolor{see}{HTML}{116956}
+\definecolor{salbei}{HTML}{EAF3ED}
+\definecolor{linie}{HTML}{A9C6B8}
+\definecolor{ocker}{HTML}{A95718}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{see}Computergrafik \enspace/\enspace VRML 97}
+\fancyhead[R]{\small\sffamily HS RheinMain \enspace·\enspace WS 26/27}
+\fancyfoot[L]{\small\sffamily Vorübungen zum VRML-Miniprojekt}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\renewcommand{\arraystretch}{1.22}
+\raggedbottom
+\newcommand{\thema}[2]{\phantomsection\addcontentsline{toc}{section}{#1: #2}%
+  {\color{see}\sffamily\bfseries #1\par}\vspace{2pt}%
+  {\color{tinte}\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\teil}[1]{\par\medskip{\color{see}\large\sffamily\bfseries #1\par}\nopagebreak}
+\newcommand{\datei}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aufnahme}[4]{\begin{minipage}[t]{#1}\vspace{0pt}\centering
+  \colorbox{black}{\makebox[\dimexpr\linewidth-2\fboxsep\relax]{%
+    \includegraphics[width=.93\linewidth,height=#3,keepaspectratio]{bilder/#2.png}}}%
+  \par\smallskip{\small\sffamily #4\par}\end{minipage}}
+\tikzset{knoten/.style={draw=linie,fill=salbei,rounded corners=2pt,inner sep=4pt,
+  font=\small\sffamily,align=center},kante/.style={draw=see,line width=.6pt},
+  feld/.style={font=\scriptsize\sffamily,fill=white,inner sep=1.4pt}}
+\lstset{basicstyle=\small\ttfamily,commentstyle=\color{see},morecomment=[l]{\#},
+  columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,
+  backgroundcolor=\color{salbei},frame=single,rulecolor=\color{linie},
+  xleftmargin=4pt,xrightmargin=4pt,framesep=4pt,aboveskip=7pt,belowskip=7pt}
+\begin{document}
+\input{kapitel/transformationen}
+\clearpage
+\input{kapitel/prisma}
+\end{document}

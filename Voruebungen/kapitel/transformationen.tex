@@ -1,0 +1,97 @@
+% !TEX root = ../main.tex
+\thema{V.1a, b, d und e}{Wie der Szenengraph Kugel und Quader verbindet}
+
+\datei{meinErstesVRML.wrl} enthält eine Kugel mit Radius \(2{,}4\) und einen Quader
+der Größe \(1\times4\times2\). Beim Öffnen in X\_ITE erscheinen beide mit den
+Standardwerten von \texttt{Material}.
+
+In \datei{V1_Transformationen.wrl} erhält
+die Kugel mit \texttt{diffuseColor 0 1 0} Grün, der Quader mit
+\texttt{diffuseColor 1 0.45 0} Orange. Die drei Zahlen sind Rot-, Grün- und
+Blauanteil im Bereich von 0 bis 1.
+
+\begin{center}
+\aufnahme{.47\linewidth}{v1-roh}{29mm}{V.1a · Ausgangsszene}\hfill
+\aufnahme{.47\linewidth}{v1-farbe}{29mm}{V.1d · Farbige Arbeitsfassung}
+\end{center}
+
+\teil{V.1b · Reduzierter Szenengraph}
+Der äußere Knoten transformiert beide Objekte. Der innere Knoten liegt nur
+auf dem Pfad zur Kugel.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.78cm]
+  \node[knoten] (a) at (0,0) {Transform außen};
+  \node[knoten] (i) at (-2.6,-1) {Transform innen};
+  \node[knoten] (q) at (2.6,-1) {Shape · Quader};
+  \node[knoten] (k) at (-2.6,-2) {Shape · Kugel};
+  \draw[kante] (a)--(i) (a)--(q) (i)--(k);
+\end{tikzpicture}
+\end{center}
+
+\teil{V.1e · Vollständiger Szenengraph}
+Jeder \texttt{Shape}-Knoten verbindet eine Geometrie mit ihrem Aussehen.
+Die Kantenbeschriftungen entsprechen den Feldern im VRML-Code.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.93cm]
+  \node[knoten] (a) at (0,0) {Transform außen};
+  \node[knoten] (i) at (-3.5,-1) {Transform innen};
+  \node[knoten] (q) at (3.5,-1) {Shape · Quader};
+  \node[knoten] (k) at (-3.5,-2) {Shape · Kugel};
+  \node[knoten] (ka) at (-5.5,-3.25) {Appearance};
+  \node[knoten] (kg) at (-1.6,-3.25) {Sphere\\Radius \(2{,}4\)};
+  \node[knoten] (km) at (-5.5,-4.65) {Material\\RGB \((0;1;0)\)};
+  \node[knoten] (qa) at (1.6,-2.3) {Appearance};
+  \node[knoten] (qg) at (5.5,-2.3) {Box\\\(1\times4\times2\)};
+  \node[knoten] (qm) at (1.6,-3.85) {Material\\RGB \((1;0{,}45;0)\)};
+  \foreach \u/\v/\f in {a/i/children,a/q/children,i/k/children,k/ka/appearance,
+    k/kg/geometry,ka/km/material,q/qa/appearance,q/qg/geometry,qa/qm/material}
+    \draw[kante] (\u)--node[feld,midway]{\f}(\v);
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+\thema{V.1c}{Vom lokalen Mittelpunkt zum Weltpunkt}
+
+In der Rohdatei dreht der äußere Knoten um die Richtung \((1,1,1)\) mit
+\(0{,}785\,\mathrm{rad}\). Die Arbeitsfassung verwendet dafür die Einheitsachse
+\((1,1,1)/\sqrt{3}\). Der innere Knoten dreht die Kugel um Z und verschiebt
+sie im äußeren Koordinatensystem um \(t=(1,0,-10)\).
+Mit den Rotationsmatrizen \(R_a\) (außen) und \(R_i\) (innen) gilt für
+Spaltenvektoren bei Einheitsmaßstab im Ausgangszustand
+\[
+ p_{\mathrm{Welt}}=R_a\bigl(t+R_i\,p_{\mathrm{lokal}}\bigr).
+\]
+Für die Kugelmitte ist \(p_{\mathrm{lokal}}=0\). Damit ergibt sich
+\(R_a t\approx(-4{,}25;\,3{,}61;\,-8{,}36)\).
+Der Quader liegt direkt unter dem äußeren Knoten. Sein Mittelpunkt bleibt bei
+der Drehung im Ursprung.
+
+\teil{Vier Änderungen einzeln prüfen}
+Die Versuche A--D in \datei{V1_Transformationen.wrl} beginnen jeweils mit
+demselben Ausgangszustand.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lp{48mm}X@{}}
+\toprule
+Knoten & Neuer Feldwert & Beobachtung\\\midrule
+A · außen & \texttt{translation 3 0 0} & Beide Mittelpunkte wandern entlang Welt-X um drei Einheiten.\\
+B · außen & \texttt{rotation 0 1 0 1.5708} & Die Kugelmitte schwenkt nach \((-10,0,-1)\). Der Quader dreht am Ort.\\
+C · innen & \texttt{translation 4 0 -10} & Nur die Kugel wandert um drei Einheiten entlang der lokalen X-Achse des äußeren Knotens.\\
+D · innen & \texttt{rotation 0 1 0 1.5708} & Nur die Kugel dreht um ihre Mitte. Ihre einfarbige, rotationssymmetrische Oberfläche sieht gleich aus.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\teil{Warum für Versuch E eine Streckung nötig ist}
+Der Ausgangswert \texttt{scale 1 1 1} ergibt in jeder Richtung denselben
+Radius. Bei \texttt{scale 1 1 2} wächst die lokale Z-Halbachse auf
+\(2\cdot2{,}4=4{,}8\). Nun macht \texttt{scaleOrientation} einen sichtbaren
+Unterschied. Mit \(S=\operatorname{diag}(1,1,2)\) und \(Q=R_y(\pi/2)\) gilt
+\[
+ Q S Q^{-1}=\operatorname{diag}(2,1,1).
+\]
+Die Streckung wirkt jetzt entlang lokal X. Anschließend greifen die gewöhnlichen
+Rotationen der beiden Transform-Knoten.
+\begin{center}
+\aufnahme{.47\linewidth}{skala-z}{33mm}{E1 · Streckung entlang lokal Z}\hfill
+\aufnahme{.47\linewidth}{skala-x}{33mm}{E2 · Skalierungsachsen um Y gedreht}
+\end{center}
