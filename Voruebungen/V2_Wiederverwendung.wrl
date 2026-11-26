@@ -1,0 +1,40 @@
+#VRML V2.0 utf8
+# V.2e: Das gruene DEF Prisma Shape der Rohdatei wird zweimal platziert.
+Viewpoint { description "Beide gruenen Prismen" position 5 5.5 22 }
+
+DEF Prisma Shape {
+  appearance Appearance { material Material { diffuseColor 0 1 0 } }
+  geometry IndexedFaceSet {
+    solid TRUE
+    coord Coordinate {
+      point [ 0 0 0, 1 0 0, 0 1 0, 0 0 1, 1 0 1, 0 1 1 ]
+    }
+    coordIndex [
+      0 2 1 -1      # ACB   (-Z)
+      0 1 4 3 -1    # ABED  (-Y)
+      1 2 5 4 -1    # BCFE  (+X,+Y)
+      3 4 5 -1      # Neu: (E-D) x (F-D) = (0,0,1)
+      0 3 5 2 -1    # Neu: (D-A) x (C-A) = (-1,0,0)
+    ]
+  }
+}
+
+DEF Kegel Transform {
+  # BC x BE = (1,1,0); M = (B+F)/2 = (0.5,0.5,0.5).
+  # K = M + (0.5/2) * (1,1,0)/sqrt(2). Lokale Spitze bei +h/2 auf Y.
+  # +135 Grad um Z dreht +Y nach (-1,-1,0)/sqrt(2), also von K nach M.
+  translation 0.6767766953 0.6767766953 0.5
+  rotation 0 0 1 2.3561944902
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.95 0.56 0.12 } }
+      geometry Cone { height 0.5 bottomRadius 0.2 }
+    }
+  ]
+}
+DEF ZweitesPrisma Transform {
+  # S*E = (1,0,2); T = (10,10,1) - (1,0,2).
+  translation 9 10 -1
+  scale 1 1 2
+  children [ USE Prisma ]
+}
