@@ -1,0 +1,165 @@
+#VRML V2.0 utf8
+
+# Modellflaechen je sichtbarer Instanz (coordIndex-Polygone, Box = 6):
+# Rumpf 6, Kragen 1, Arme 2*6, Beine 2*6, Kopf 8, Augen 2*1,
+# Muetzenkrone 8, Schirm 1. Summe = 50. USE-Instanzen sind mitgezaehlt.
+PROTO Seemann [
+  exposedField SFRotation winkarm 0 0 1 0
+] {
+  DEF Seemann_Modell Transform {
+    children [
+      DEF Oberkoerper Transform {
+        translation 0 0.87 0
+        children [
+          DEF Rumpf Shape {
+            appearance DEF BlauerStoff Appearance {
+              material Material { diffuseColor 0.055 0.22 0.57 }
+            }
+            geometry IndexedFaceSet {
+              coord Coordinate { point [
+                -0.26 0 -0.16, 0.26 0 -0.16, 0.35 0.84 -0.16, -0.35 0.84 -0.16,
+                -0.26 0  0.17, 0.26 0  0.17, 0.35 0.84  0.17, -0.35 0.84  0.17
+              ] }
+              coordIndex [
+                0 3 2 1 -1, 4 5 6 7 -1, 0 4 7 3 -1,
+                1 2 6 5 -1, 3 7 6 2 -1, 0 1 5 4 -1
+              ]
+            }
+          }
+          DEF Matrosenkragen Shape {
+            appearance DEF WeisserStoff Appearance {
+              material Material { diffuseColor 0.94 0.95 0.92 }
+            }
+            geometry IndexedFaceSet {
+              convex FALSE
+              coord Coordinate { point [
+                -0.30 0.84 0.172, 0 0.48 0.172, 0.30 0.84 0.172,
+                 0.19 0.84 0.172, 0 0.61 0.172, -0.19 0.84 0.172
+              ] }
+              coordIndex [ 0 1 2 3 4 5 -1 ]
+            }
+          }
+
+          # Das lokale Gelenk liegt oben im Aermel. Drehung um Z hebt den Arm.
+          DEF SchulterRechts Transform {
+            rotation IS winkarm
+            translation -0.365 0.75 0
+            children [
+              DEF Arm Transform {
+                translation 0 -0.31 0
+                children [
+                  Shape {
+                    appearance USE BlauerStoff
+                    geometry Box { size 0.19 0.73 0.25 }
+                  }
+                ]
+              }
+            ]
+          }
+          DEF SchulterLinks Transform {
+            translation 0.365 0.75 0
+            children [ USE Arm ]
+          }
+
+          DEF Kopf Transform {
+            translation 0 0.84 0
+            children [
+              DEF Gesicht Shape {
+                appearance Appearance {
+                  material Material { diffuseColor 0.83 0.55 0.36 }
+                }
+                geometry IndexedFaceSet {
+                  coord Coordinate { point [
+                    -0.14 0 0.17, 0.14 0 0.17, 0.23 0 0,
+                     0.14 0 -0.18, -0.14 0 -0.18, -0.23 0 0,
+                    -0.17 0.44 0.20, 0.17 0.44 0.20, 0.26 0.44 0,
+                     0.17 0.44 -0.20, -0.17 0.44 -0.20, -0.26 0.44 0
+                  ] }
+                  coordIndex [
+                    0 1 7 6 -1, 1 2 8 7 -1, 2 3 9 8 -1,
+                    3 4 10 9 -1, 4 5 11 10 -1, 5 0 6 11 -1,
+                    5 4 3 2 1 0 -1, 6 7 8 9 10 11 -1
+                  ]
+                }
+              }
+              DEF AugeRechts Transform {
+                translation -0.079 0.24 0.19
+                children [
+                  DEF Auge Shape {
+                    appearance Appearance { material Material { diffuseColor 0.10 0.07 0.05 } }
+                    geometry IndexedFaceSet {
+                      coord Coordinate { point [ -0.021 0 0, 0 -0.024 0, 0.021 0 0, 0 0.024 0 ] }
+                      coordIndex [ 0 1 2 3 -1 ]
+                    }
+                  }
+                ]
+              }
+              DEF AugeLinks Transform {
+                translation 0.079 0.24 0.19
+                children [ USE Auge ]
+              }
+              DEF Muetze Transform {
+                translation 0 0.40 0
+                children [
+                  DEF Muetzenkrone Shape {
+                    appearance DEF RoterStoff Appearance {
+                      material Material { diffuseColor 0.78 0.055 0.045 }
+                    }
+                    geometry IndexedFaceSet {
+                      coord Coordinate { point [
+                        -0.19 0 0.215, 0.19 0 0.215, 0.27 0 0,
+                         0.19 0 -0.215, -0.19 0 -0.215, -0.27 0 0,
+                        -0.18 0.16 0.20, 0.18 0.16 0.20, 0.26 0.16 0,
+                         0.18 0.16 -0.20, -0.18 0.16 -0.20, -0.26 0.16 0
+                      ] }
+                      coordIndex [
+                        0 1 7 6 -1, 1 2 8 7 -1, 2 3 9 8 -1,
+                        3 4 10 9 -1, 4 5 11 10 -1, 5 0 6 11 -1,
+                        5 4 3 2 1 0 -1, 6 7 8 9 10 11 -1
+                      ]
+                    }
+                  }
+                  DEF Muetzenschirm Shape {
+                    appearance USE RoterStoff
+                    geometry IndexedFaceSet {
+                      solid FALSE
+                      coord Coordinate { point [
+                        -0.19 0.015 0.21, -0.15 -0.02 0.34,
+                         0.15 -0.02 0.34, 0.19 0.015 0.21
+                      ] }
+                      coordIndex [ 0 1 2 3 -1 ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+
+      DEF Huefte Transform {
+        translation 0 0.88 0
+        children [
+          DEF BeinRechts Transform {
+            translation -0.14 0 0
+            children [
+              DEF Hosenbein Transform {
+                translation 0 -0.44 0
+                children [
+                  Shape {
+                    appearance USE WeisserStoff
+                    geometry Box { size 0.245 0.88 0.28 }
+                  }
+                ]
+              }
+            ]
+          }
+          DEF BeinLinks Transform {
+            translation 0.14 0 0
+            children [ USE Hosenbein ]
+          }
+        ]
+      }
+    ]
+  }
+}

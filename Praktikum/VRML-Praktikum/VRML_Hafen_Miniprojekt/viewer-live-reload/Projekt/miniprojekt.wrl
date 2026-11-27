@@ -1,0 +1,118 @@
+#VRML V2.0 utf8
+
+EXTERNPROTO Boot [
+  field SFColor farbe
+  field SFColor segelFarbe
+  field SFString kameraname
+  field MFNode besatzung
+] "Boot.wrl#Boot"
+EXTERNPROTO Seemann [ exposedField SFRotation winkarm ] "Seemann.wrl#Seemann"
+
+WorldInfo { title "Imsouane - vier Segelboote an der Slipanlage" }
+NavigationInfo { type ["EXAMINE", "WALK", "ANY"] headlight TRUE }
+Background { skyColor [0.64 0.81 0.92] }
+DirectionalLight { direction -0.4 -0.9 0.35 intensity 0.55 ambientIntensity 0.30 }
+DirectionalLight { direction 0.55 -0.35 -0.60 intensity 0.22 }
+
+Viewpoint { description "Segelboote an der Slipanlage" position 26 14 -6 orientation -0.01168677 -0.98991091 -0.14120841 2.97810273 fieldOfView 0.66 }
+Viewpoint { description "Seemann auf der Heckbank" position 39 3.95 21.25 orientation -0.03544580 -0.98788722 -0.15107095 2.68606069 fieldOfView 0.72 }
+DEF Vogelperspektive Viewpoint { description "Uebersicht Hafen" position -1 138 -75 orientation 0.13100302 0.91015498 0.39300907 3.73071144 fieldOfView 0.91 }
+DEF Hafeneinfahrt Viewpoint { description "Hafeneinfahrt am Molenfeuer" position 24 17 -66 orientation 0.03491895 0.99292983 0.11345051 3.73479126 fieldOfView 0.96 }
+DEF Lagerhausblick Viewpoint { description "Vom Kai zu den Lagerhaeusern" position 58 17 47 orientation -0.04504434 -0.99672249 -0.06719589 1.96353974 fieldOfView 0.86 }
+
+Inline { url "Hafengrund.wrl" }
+
+# ================ BEGINN DEBUG-VORLAGE ================
+# Achsen oder Raster einzeln abschalten: das jeweilige Inline auskommentieren.
+# Komplett entfernen: diesen Block samt Markierungen und den Ordner Debug loeschen.
+DEF DebugVorlage Collision {
+  collide FALSE
+  children [
+    # Ursprung in X/Z; leicht ueber Wasser. X rot, Y gruen, Z blau.
+    DEF DebugAchsen Transform {
+      translation 0 0.12 0
+      scale 4 2 4
+      children [
+        Inline { url [ "Debug/Achsen.wrl" ] }
+      ]
+    }
+    # 10er-Raster auf der Hoehe Y=0.11, ueber Booten und Hafeneinfahrt.
+    DEF DebugRaster Transform {
+      translation 80 0.12 30
+      scale 10 1 10
+      children [
+        Inline { url [ "Debug/Grid.wrl" ] }
+      ]
+    }
+  ]
+}
+# ================= ENDE DEBUG-VORLAGE =================
+
+# Boden minimal ueber dem Wasser (Y=0.02), damit die Flaechen nicht flimmern.
+DEF Hauptboot Transform {
+  translation 43 0.022 28
+  rotation 0 1 0 2.47
+  children [
+    Boot {
+      kameraname "Deck - Hauptboot"
+      farbe 0.045 0.30 0.56
+      segelFarbe 0.95 0.93 0.81
+      besatzung [
+        Group {
+          children [
+            DEF FigurAnklicken TouchSensor { }
+            DEF Kapitaen Seemann { }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+DEF Boot2 Transform {
+  translation 36 0.022 26
+  rotation 0 1 0 2.58
+  children [
+    Boot {
+      kameraname "Deck - Boot 2"
+      farbe 0.68 0.15 0.09
+      segelFarbe 0.97 0.70 0.19
+    }
+  ]
+}
+
+DEF Boot3 Transform {
+  translation 29 0.022 37
+  rotation 0 1 0 2.35
+  children [
+    Boot {
+      kameraname "Deck - Boot 3"
+      farbe 0.055 0.39 0.29
+      segelFarbe 0.80 0.31 0.16
+    }
+  ]
+}
+
+DEF Boot4 Transform {
+  translation 21 0.022 48
+  rotation 0 1 0 2.46
+  children [
+    Boot {
+      kameraname "Deck - Boot 4"
+      farbe 0.38 0.19 0.48
+      segelFarbe 0.39 0.74 0.91
+    }
+  ]
+}
+
+DEF Winkzeit TimeSensor { cycleInterval 3 loop FALSE }
+DEF Winkbewegung OrientationInterpolator {
+  key [ 0, 0.25, 0.38, 0.50, 0.62, 0.75, 1 ]
+  keyValue [
+    0 0 1 0, 0 0 1 -2.55, 0 0 1 -2.08, 0 0 1 -2.55,
+    0 0 1 -2.08, 0 0 1 -2.55, 0 0 1 0
+  ]
+}
+ROUTE FigurAnklicken.touchTime TO Winkzeit.set_startTime
+ROUTE Winkzeit.fraction_changed TO Winkbewegung.set_fraction
+ROUTE Winkbewegung.value_changed TO Kapitaen.set_winkarm
