@@ -1,10 +1,23 @@
 #VRML V2.0 utf8
 
-# Durchsichtige Effekte sollen in X_ITE keine Klicks von der Szene abfangen.
+# Effektflaechen werfen in X_ITE keine Schatten. Ihr Klickverhalten ist einstellbar.
 EXTERNPROTO Effektflaeche [
   field SFNode appearance
   field SFNode geometry
+  field SFBool klickbar
 ] [ "Effekte/Hafeneffekte.x3dv#Effektflaeche" "Effekte/Hafeneffekte.wrl#Effektflaeche" ]
+
+EXTERNPROTO SpotLightMitSchatten [
+  field SFColor color
+  field SFFloat intensity
+  field SFVec3f location
+  field SFVec3f direction
+  field SFFloat radius
+  field SFVec3f attenuation
+  field SFFloat beamWidth
+  field SFFloat cutOffAngle
+  exposedField SFBool on
+] [ "Effekte/Hafeneffekte.x3dv#SpotLightMitSchatten" "Effekte/Hafeneffekte.wrl#SpotLightMitSchatten" ]
 
 # Grundelemente aus imsouane-hafen-rekonstruktion.wrl (V1), lokale XZ-Koordinaten.
 DEF Hafengrund Group {
@@ -15,7 +28,8 @@ DEF Hafengrund Group {
         Transform {
           translation -100 0.015 600
           children [
-            DEF Atlantik Shape {
+            DEF Atlantik Effektflaeche {
+              klickbar TRUE
               appearance Appearance {
                 material Material { diffuseColor 0.105 0.42 0.52 ambientIntensity 0.5 specularColor 0.55 0.68 0.7 shininess 0.45 }
                 texture DEF AtlantikTextur ImageTexture { url "Texturen/wasser-atlantik.png" }
@@ -26,7 +40,9 @@ DEF Hafengrund Group {
           ]
         }
 
-        DEF Ufergelaende Shape {
+        # Das Ufer empfaengt Schatten. Die Schattenkarte deckt die Hafenbauten ab.
+        DEF Ufergelaende Effektflaeche {
+          klickbar TRUE
           appearance Appearance { material Material { diffuseColor 0.72 0.62 0.46 } }
           geometry IndexedFaceSet {
             solid FALSE
@@ -2859,7 +2875,7 @@ DEF Hafengrund Group {
                         DEF HafenlichtTaste TouchSensor { }
                         Shape {
                           appearance Appearance {
-                            material DEF HafenlichtSignal Material { diffuseColor 0.10 0.21 0.18 emissiveColor 0.055 0.27 0.13 }
+                            material DEF HafenlichtSignal Material { diffuseColor 0.10 0.21 0.18 emissiveColor 0.42 0.13 0.05 }
                           }
                           geometry Box { size 2.45 0.52 0.14 }
                         }
@@ -2869,7 +2885,7 @@ DEF Hafengrund Group {
                             Shape {
                               appearance USE HafenlichtSchrift
                               geometry DEF HafenlichtAnzeige Text {
-                                string [ "ON" ]
+                                string [ "OFF" ]
                                 fontStyle FontStyle { family [ "SANS" ] style "BOLD" justify [ "MIDDLE" "MIDDLE" ] size 0.24 }
                               }
                             }
@@ -2945,7 +2961,7 @@ DEF Hafengrund Group {
                     DEF LeuchtfeuerStrahl Collision {
                       collide FALSE
                       children [
-                        DEF LeuchtfeuerLicht SpotLight {
+                        DEF LeuchtfeuerLicht SpotLightMitSchatten {
                           color 1 0.88 0.69
                           intensity 0.96
                           direction 0 -1 0
@@ -3087,7 +3103,7 @@ DEF Hafengrund Group {
 
                 DEF Kailampe_Kopf Transform { translation -1 4.78 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.78 0.76 0.57 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 emissiveColor 0.11 0.09 0.03 } } geometry Box { size 0.5 0.18 0.32 } } ] }
 
-              DEF KailampeLicht SpotLight {
+              DEF KailampeLicht SpotLightMitSchatten {
                 color 1 0.88 0.69
                 intensity 0.92
                 location -1 4.675 0
@@ -6115,14 +6131,14 @@ DEF Hafengrund Group {
           }
           geometry Extrusion {
             convex FALSE
-            spine [ 0 -1.5 0, 0 3.48 0 ]
+            spine [ 0 -1.5 0, 0 3.71 0 ]
             crossSection [
               92.96139 -9.02737,
               81.64068 -30.63963,
               72.95977 -42.57589,
               55.74671 -49.03079,
-              47.38451 -50.07606,
-              46.61549 -43.92394,
+              46.73953 -50.15668,
+              45.97051 -44.00456,
               54.25329 -42.96921,
               69.04023 -37.42411,
               76.35932 -27.36037,
@@ -6157,6 +6173,47 @@ DEF Hafengrund Group {
               90.59196 8.45151,
               95.40804 7.54849,
               92.34045 -8.81196
+            ]
+          }
+        }
+
+        # Schmale U-Form entlang beider Molenraender. Die Anschlussrampe bleibt offen.
+        DEF Hafenmole_Bruestung Shape {
+          appearance Appearance {
+            material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+            texture USE KaiNatursteinTextur
+            textureTransform TextureTransform { scale 98.13 0.28 }
+          }
+          geometry Extrusion {
+            convex FALSE
+            beginCap FALSE
+            spine [ 0 3.72 0, 0 4.64 0 ]
+            crossSection [
+              95.40804 7.54849,
+              92.34045 -8.81196,
+              81.08699 -30.29584,
+              72.54885 -42.03578,
+              55.59014 -48.3953,
+              47.30389 -49.43108,
+              46.69611 -44.56892,
+              54.40986 -43.6047,
+              69.45115 -37.96422,
+              76.91301 -27.70416,
+              87.65955 -7.18804,
+              90.59196 8.45151,
+              91.04408 8.36674,
+              88.09898 -7.34049,
+              77.30485 -27.94746,
+              69.74195 -38.34645,
+              54.52066 -44.05443,
+              47.20961 -44.96831,
+              47.70328 -48.91758,
+              55.47934 -47.94557,
+              72.25805 -41.65355,
+              80.69515 -30.05254,
+              91.90102 -8.65951,
+              94.95592 7.63326,
+              95.40804 7.54849
             ]
           }
         }

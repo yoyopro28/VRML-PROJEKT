@@ -8,14 +8,29 @@ EXTERNPROTO Boot [
 ] "Boot.wrl#Boot"
 EXTERNPROTO Seemann [ exposedField SFRotation winkarm ] "Seemann.wrl#Seemann"
 
+EXTERNPROTO TageslichtMitSchatten [
+  field SFVec3f direction
+  exposedField SFFloat intensity
+  exposedField SFFloat ambientIntensity
+  exposedField SFBool shadows
+] [ "Effekte/Hafeneffekte.x3dv#TageslichtMitSchatten" "Effekte/Hafeneffekte.wrl#TageslichtMitSchatten" ]
+EXTERNPROTO Effektflaeche [
+  field SFNode appearance
+  field SFNode geometry
+] [ "Effekte/Hafeneffekte.x3dv#Effektflaeche" "Effekte/Hafeneffekte.wrl#Effektflaeche" ]
+
 WorldInfo { title "Imsouane - vier Segelboote an der Slipanlage" }
 NavigationInfo { type ["EXAMINE", "WALK", "ANY"] headlight FALSE }
 
 # Dezentes Tageslicht, damit die warmen Spots auf Wasser und Kai erkennbar sind.
-DirectionalLight { direction -0.4 -0.9 0.35 intensity 0.44 ambientIntensity 0.28 }
-DirectionalLight { direction 0.55 -0.35 -0.60 intensity 0.16 }
+DEF Tageslicht TageslichtMitSchatten {
+  direction -0.32168 -0.9 -0.42311
+  intensity 0.44
+  ambientIntensity 0.28
+}
+DEF Aufhelllicht DirectionalLight { direction 0.55 -0.35 -0.60 intensity 0.16 }
 
-Background { skyColor [0.64 0.81 0.92] }
+DEF Himmel Background { skyColor [0.64 0.81 0.92] }
 
 
 Viewpoint { description "Segelboote an der Slipanlage" position 26 14 -6 orientation -0.01168677 -0.98991091 -0.14120841 2.97810273 fieldOfView 0.66 }
@@ -28,9 +43,117 @@ DEF LichtschalterBlick Viewpoint { description "Lichtschalter am Leuchtturm" pos
 Inline { url "Hafengrund.wrl" }
 
 # Lokale Nebelschwaden ueber dem Wasser.
-#Inline { url "Buchtnebel.wrl" }
+Inline { url "Buchtnebel.wrl" }
 
 
+
+# =================== V.8c TAG UND NACHT ===================
+DEF TagNachtSchalter Transform {
+  translation 101.2 5.45 30.65
+  children [
+    Transform {
+      translation 0 1.04 0
+      children [
+        Shape {
+          appearance Appearance { material Material { diffuseColor 0.19 0.23 0.23 } }
+          geometry Cylinder { radius 0.08 height 2.08 }
+        }
+      ]
+    }
+    Transform {
+      translation 0 2.4 0
+      children [
+        Billboard {
+          axisOfRotation 0 1 0
+          children [
+            DEF TagNachtTaste TouchSensor { }
+            Shape {
+              appearance Appearance {
+                material Material { diffuseColor 0.025 0.055 0.09 emissiveColor 0.085 0.15 0.25 }
+              }
+              geometry Box { size 2.55 0.68 0.14 }
+            }
+            Transform {
+              translation 0 0 0.078
+              children [
+                Shape {
+                  appearance Appearance { material Material { diffuseColor 0 0 0 emissiveColor 0.92 0.96 1 } }
+                  geometry DEF TagNachtBeschriftung Text {
+                    string [ "NACHT EIN" ]
+                    fontStyle FontStyle { family [ "SANS" ] style "BOLD" justify [ "MIDDLE" "MIDDLE" ] size 0.24 }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+# Himmelskoerper ueber dem Meer. 0 = Sonne, 1 = Mond.
+Collision {
+  collide FALSE
+  children [
+    DEF Himmelskoerper Switch {
+      whichChoice 0
+      choice [
+        DEF Sonne Transform {
+          translation 880 320 1050
+          children [
+            Effektflaeche {
+              appearance Appearance {
+                material Material { diffuseColor 0 0 0 emissiveColor 1 0.89 0.58 }
+              }
+              geometry Sphere { radius 23 }
+            }
+          ]
+        }
+        DEF Mond Transform {
+          translation 990 175 850
+          children [
+            # Die kleine Reichweite des seitlichen Lichts beschraenkt es auf den Mond.
+            PointLight { location -52 27 15 radius 85 intensity 0.88 }
+            Effektflaeche {
+              appearance Appearance {
+                material Material { diffuseColor 0.70 0.76 0.85 emissiveColor 0.14 0.17 0.24 }
+              }
+              geometry Sphere { radius 19 }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+# Der Schalter steuert Grundlicht, Himmel und Himmelskoerper.
+DEF TagNachtSteuerung Script {
+  eventIn SFTime umschalten
+  field SFBool nacht FALSE
+  eventOut SFFloat direktlicht
+  eventOut SFFloat umgebungslicht
+  eventOut SFFloat aufhellung
+  eventOut SFBool tagesschatten
+  eventOut MFColor himmelsfarbe
+  eventOut SFInt32 himmelskoerper
+  eventOut MFString beschriftung
+  url "javascript:
+    function umschalten(zeit) {
+      nacht = !nacht;
+      direktlicht = nacht ? 0.085 : 0.44;
+      umgebungslicht = nacht ? 0.10 : 0.28;
+      aufhellung = nacht ? 0.025 : 0.16;
+      tagesschatten = !nacht;
+      himmelsfarbe = new MFColor(nacht ? new SFColor(0.041, 0.062, 0.11)
+                                       : new SFColor(0.64, 0.81, 0.92));
+      himmelskoerper = nacht ? 1 : 0;
+      beschriftung = new MFString(nacht ? 'TAG EIN' : 'NACHT EIN');
+    }
+  "
+}
+# ================= ENDE V.8c TAG UND NACHT =================
 
 # Boden minimal ueber dem Wasser (Y=0.02), damit die Flaechen nicht flimmern.
 DEF Hauptboot Transform {
@@ -131,3 +254,13 @@ ROUTE Fahrweg.value_changed TO Hauptboot.set_translation
 ROUTE Fahrtrichtung.value_changed TO Hauptboot.set_rotation
 ROUTE Winken.value_changed TO Kapitaen.set_winkarm
 # ================= ENDE V.7 BOOTSFAHRT =================
+
+# V.8c: Schalter mit Grundlicht, Himmel und Anzeige verbinden.
+ROUTE TagNachtTaste.touchTime TO TagNachtSteuerung.umschalten
+ROUTE TagNachtSteuerung.direktlicht TO Tageslicht.set_intensity
+ROUTE TagNachtSteuerung.umgebungslicht TO Tageslicht.set_ambientIntensity
+ROUTE TagNachtSteuerung.aufhellung TO Aufhelllicht.set_intensity
+ROUTE TagNachtSteuerung.tagesschatten TO Tageslicht.set_shadows
+ROUTE TagNachtSteuerung.himmelsfarbe TO Himmel.set_skyColor
+ROUTE TagNachtSteuerung.himmelskoerper TO Himmelskoerper.set_whichChoice
+ROUTE TagNachtSteuerung.beschriftung TO TagNachtBeschriftung.set_string

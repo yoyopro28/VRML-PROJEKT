@@ -4,9 +4,11 @@ PROFILE Immersive
 PROTO Effektflaeche [
   field SFNode appearance NULL
   field SFNode geometry NULL
+  field SFBool klickbar FALSE
 ] {
   Shape {
-    pointerEvents FALSE
+    pointerEvents IS klickbar
+    castShadow FALSE
     appearance IS appearance
     geometry IS geometry
   }
@@ -28,5 +30,49 @@ PROTO Nebelflaeche [
         transparency IS transparency
       }
     }
+  }
+}
+
+PROTO TageslichtMitSchatten [
+  field SFVec3f direction 0 0 -1
+  exposedField SFFloat intensity 1
+  exposedField SFFloat ambientIntensity 0
+  exposedField SFBool shadows TRUE
+] {
+  DirectionalLight {
+    direction IS direction
+    intensity IS intensity
+    ambientIntensity IS ambientIntensity
+    shadows IS shadows
+    shadowIntensity 0.75
+    shadowBias 0.0012
+    shadowMapSize 2048
+  }
+}
+
+PROTO SpotLightMitSchatten [
+  field SFColor color 1 1 1
+  field SFFloat intensity 1
+  field SFVec3f location 0 0 0
+  field SFVec3f direction 0 0 -1
+  field SFFloat radius 100
+  field SFVec3f attenuation 1 0 0
+  field SFFloat beamWidth 0.785398
+  field SFFloat cutOffAngle 1.570796
+  exposedField SFBool on TRUE
+] {
+  SpotLight {
+    color IS color
+    intensity IS intensity
+    location IS location
+    direction IS direction
+    radius IS radius
+    attenuation IS attenuation
+    beamWidth IS beamWidth
+    cutOffAngle IS cutOffAngle
+    on IS on
+    shadows TRUE
+    shadowIntensity 0.70
+    shadowMapSize 512
   }
 }
