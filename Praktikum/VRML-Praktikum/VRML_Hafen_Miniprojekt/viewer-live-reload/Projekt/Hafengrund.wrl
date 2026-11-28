@@ -1,5 +1,11 @@
 #VRML V2.0 utf8
 
+# Durchsichtige Effekte sollen in X_ITE keine Klicks von der Szene abfangen.
+EXTERNPROTO Effektflaeche [
+  field SFNode appearance
+  field SFNode geometry
+] [ "Effekte/Hafeneffekte.x3dv#Effektflaeche" "Effekte/Hafeneffekte.wrl#Effektflaeche" ]
+
 # Grundelemente aus imsouane-hafen-rekonstruktion.wrl (V1), lokale XZ-Koordinaten.
 DEF Hafengrund Group {
   children [
@@ -10,7 +16,11 @@ DEF Hafengrund Group {
           translation -100 0.015 600
           children [
             DEF Atlantik Shape {
-              appearance Appearance { material Material { diffuseColor 0.105 0.42 0.52 ambientIntensity 0.5 specularColor 0.55 0.68 0.7 shininess 0.45 } }
+              appearance Appearance {
+                material Material { diffuseColor 0.105 0.42 0.52 ambientIntensity 0.5 specularColor 0.55 0.68 0.7 shininess 0.45 }
+                texture DEF AtlantikTextur ImageTexture { url "Texturen/wasser-atlantik.png" }
+                textureTransform TextureTransform { scale 150 157.14 }
+              }
               geometry Box { size 4200 0.01 4400 }
             }
           ]
@@ -2742,10 +2752,14 @@ DEF Hafengrund Group {
       ]
     }
 
-    DEF KaiUndSlipanlage Group {
+    DEF Turmkai Group {
       children [
         DEF Kai_Naturstein_Sockel Shape {
-          appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
+          appearance Appearance {
+            material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+            texture DEF KaiNatursteinTextur ImageTexture { url "Texturen/kai-naturstein.png" }
+            textureTransform TextureTransform { scale 39 1.76 }
+          }
           geometry Extrusion {
             convex FALSE
             spine [ 0 -0.6 0, 0 5.2 0 ]
@@ -2767,7 +2781,11 @@ DEF Hafengrund Group {
         }
 
         DEF Kai_Betonabdeckung Shape {
-          appearance Appearance { material Material { diffuseColor 0.68 0.64 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
+          appearance Appearance {
+            material Material { diffuseColor 0.68 0.64 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+            texture DEF KaiBetonTextur ImageTexture { url "Texturen/kai-beton.png" }
+            textureTransform TextureTransform { scale 7.33 7.33 }
+          }
           geometry Extrusion {
             convex FALSE
             spine [ 0 5.2 0, 0 5.45 0 ]
@@ -2788,19 +2806,335 @@ DEF Hafengrund Group {
           }
         }
 
-        # Die 2.2 Einheiten dicke Box reicht ab der geneigten Fahrflaeche nach unten.
-        Transform {
-          translation 50.6178404489 1.7954139103 57.8944234157
-          rotation -0.0675178399 -0.9790228853 0.1922382153 0.68888875
+        # V.6b-c: gemeinsame Lichtbedienung am Turmkai.
+        DEF HafenlichtTafel Transform {
+          translation 97.5 5.45 29.5
           children [
-            DEF Slipanlage_Betonrampe_1700m2 Shape {
-              appearance Appearance { material Material { diffuseColor 0.64 0.57 0.46 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
-              geometry Box { size 42.906200096 2.2 39.9999951031 }
+            Transform {
+              translation 0 0.9 0
+              children [
+                Shape {
+                  appearance Appearance { material Material { diffuseColor 0.19 0.23 0.23 } }
+                  geometry Cylinder { radius 0.10 height 1.8 }
+                }
+              ]
+            }
+            Transform {
+              translation 0 2.65 0
+              children [
+                DEF HafenlichtBillboard Billboard {
+                  axisOfRotation 0 1 0
+                  children [
+                    Shape {
+                      appearance Appearance { material Material { diffuseColor 0.055 0.085 0.10 emissiveColor 0.07 0.11 0.14 } }
+                      geometry Box { size 3.4 1.9 0.10 }
+                    }
+                    Transform {
+                      translation 0 0.60 0.057
+                      children [
+                        Shape {
+                          appearance DEF HafenlichtSchrift Appearance { material Material { diffuseColor 0 0 0 emissiveColor 0.93 0.97 1 } }
+                          geometry Text {
+                            string [ "Hafenbeleuchtung" ]
+                            fontStyle FontStyle { family [ "SANS" ] style "BOLD" justify [ "MIDDLE" "MIDDLE" ] size 0.30 }
+                          }
+                        }
+                      ]
+                    }
+                    Transform {
+                      translation 0 0.16 0.057
+                      children [
+                        Shape {
+                          appearance USE HafenlichtSchrift
+                          geometry Text {
+                            string [ "TURN ALL THE LIGHTS..." ]
+                            fontStyle FontStyle { family [ "SANS" ] justify [ "MIDDLE" "MIDDLE" ] size 0.17 spacing 1.24 }
+                          }
+                        }
+                      ]
+                    }
+                    DEF HafenlichtKnopf Transform {
+                      translation 0 -0.48 0.11
+                      children [
+                        DEF HafenlichtTaste TouchSensor { }
+                        Shape {
+                          appearance Appearance {
+                            material DEF HafenlichtSignal Material { diffuseColor 0.10 0.21 0.18 emissiveColor 0.055 0.27 0.13 }
+                          }
+                          geometry Box { size 2.45 0.52 0.14 }
+                        }
+                        Transform {
+                          translation 0 0 0.076
+                          children [
+                            Shape {
+                              appearance USE HafenlichtSchrift
+                              geometry DEF HafenlichtAnzeige Text {
+                                string [ "ON" ]
+                                fontStyle FontStyle { family [ "SANS" ] style "BOLD" justify [ "MIDDLE" "MIDDLE" ] size 0.24 }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
 
-        DEF Kai_Betriebsflaeche_Belag Shape { appearance Appearance { material Material { diffuseColor 0.72 0.64 0.49 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
+        DEF HafenlichtSteuerung Script {
+          eventIn SFTime umschalten
+          field SFBool eingeschaltet TRUE
+          eventOut SFBool licht
+          eventOut SFInt32 kegel
+          eventOut MFString anzeige
+          eventOut SFColor signal
+          url "javascript:
+            function umschalten(zeit) {
+              eingeschaltet = !eingeschaltet;
+              licht = eingeschaltet;
+              kegel = eingeschaltet ? 0 : -1;
+              anzeige = new MFString(eingeschaltet ? 'OFF' : 'ON');
+              signal = eingeschaltet ? new SFColor(0.42, 0.13, 0.05)
+                                      : new SFColor(0.055, 0.27, 0.13);
+            }
+          "
+        }
+
+        # Leuchtturm aus imsouane-hafen-rekonstruktion.wrl, Ursprung am Sockel.
+        DEF Leuchtturm Transform {
+          translation 103 5.45 28
+          children [
+            DEF Leuchtturm_Sockel Transform {
+              translation 0 0.25 0
+              children [
+                Shape {
+                  appearance Appearance {
+                    material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+                    texture USE KaiNatursteinTextur
+                    textureTransform TextureTransform { scale 4.28 0.15 }
+                  }
+                  geometry Cylinder { radius 2.25 height 0.5 }
+                }
+              ]
+            }
+
+            DEF Leuchtturm_Schaft Transform { translation 0 5.875 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.86 0.82 0.7 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 1.85 height 11.25 } } ] }
+
+            DEF Leuchtturm_Band Transform { translation 0 11.05 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.64 0.33 0.24 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 1.95 height 0.55 } } ] }
+            DEF Leuchtturm_Behaelter Transform { translation 0 12.19 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.23 0.62 0.55 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 3.05 height 1.4 } } ] }
+
+            DEF Leuchtturm_Dach Transform { translation 0 13.64 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.59 0.71 0.64 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 2.65 height 1.5 } } ] }
+
+            DEF Leuchtturm_Behaelter2 Transform {
+              translation 0 2.9 0
+              children [ USE Leuchtturm_Behaelter ]
+            }
+
+            # Drehachse in der Turmmitte, Austritt des Lichts am Rand des Mittelzylinders.
+            DEF LeuchtturmDrehung Transform {
+              translation 0 14.07 0
+              children [
+                DEF LeuchtturmStrahllage Transform {
+                  translation -2.66 0 0
+                  rotation 0 0 -1 1.3439035
+                  children [
+                    # Gemeinsamer Lichtstrahl: Ursprung am Austritt, Richtung lokal nach -Y.
+                    DEF LeuchtfeuerStrahl Collision {
+                      collide FALSE
+                      children [
+                        DEF LeuchtfeuerLicht SpotLight {
+                          color 1 0.88 0.69
+                          intensity 0.96
+                          direction 0 -1 0
+                          radius 150
+                          attenuation 1 0.002 0.00004
+                          beamWidth 0.12
+                          cutOffAngle 0.29
+                        }
+                        DEF LeuchtfeuerKegelSicht Switch {
+                          whichChoice 0
+                          choice [
+                            DEF LeuchtfeuerKegel Transform {
+                              translation 0 -66 0
+                              children [
+                                Effektflaeche {
+                                  appearance Appearance {
+                                    material DEF LichtkegelMaterial Material { diffuseColor 1 0.88 0.69 emissiveColor 0.64 0.49 0.29 transparency 0.94 }
+                                  }
+                                  geometry Cone { bottom FALSE bottomRadius 28.1348027 height 132 }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+
+            DEF LeuchtturmTakt TimeSensor { cycleInterval 36 loop TRUE }
+            DEF LeuchtturmKurs OrientationInterpolator {
+              key [ 0, 0.25, 0.5, 0.75, 1 ]
+              keyValue [ 0 1 0 0, 0 1 0 1.5707963, 0 1 0 3.1415927,
+                         0 1 0 4.712389, 0 1 0 6.2831853 ]
+            }
+
+            DEF Leuchtturm_Tuer Transform { translation -1.86 1 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.045 0.3 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Box { size 0.1 2 1.05 } } ] }
+
+            DEF Leuchtturm_Fenster_0 Transform { translation -1.87 3.3 0 children [ DEF LeuchtturmFensterForm Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Box { size 0.1 0.55 0.32 } } ] }
+
+            DEF Leuchtturm_Fenster_1 Transform { translation -1.87 6 0 children [ USE LeuchtturmFensterForm ] }
+
+            DEF Leuchtturm_Fenster_2 Transform { translation -1.87 8 0 children [ USE LeuchtturmFensterForm ] }
+
+            DEF LeuchtturmLeiter Transform {
+              translation 1.85 0.05 0
+              scale 1 1.1086956522 1
+              children [
+                DEF Leuchtturm_Leiter_Holm_Links Transform { translation 0 5.75 -0.32 children [ DEF LeuchtturmHolmForm Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.045 height 11.5 } } ] }
+
+                DEF Leuchtturm_Leiter_Holm_Rechts Transform { translation 0 5.75 0.32 children [ USE LeuchtturmHolmForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_0 Transform { translation 0.04 0.35 0 children [ DEF LeuchtturmSprossenForm Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Box { size 0.08 0.055 0.7 } } ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_1 Transform { translation 0.04 0.8 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_2 Transform { translation 0.04 1.25 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_3 Transform { translation 0.04 1.7 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_4 Transform { translation 0.04 2.15 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_5 Transform { translation 0.04 2.6 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_6 Transform { translation 0.04 3.05 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_7 Transform { translation 0.04 3.5 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_8 Transform { translation 0.04 3.95 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_9 Transform { translation 0.04 4.4 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_10 Transform { translation 0.04 4.85 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_11 Transform { translation 0.04 5.3 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_12 Transform { translation 0.04 5.75 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_13 Transform { translation 0.04 6.2 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_14 Transform { translation 0.04 6.65 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_15 Transform { translation 0.04 7.1 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_16 Transform { translation 0.04 7.55 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_17 Transform { translation 0.04 8 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_18 Transform { translation 0.04 8.45 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_19 Transform { translation 0.04 8.9 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_20 Transform { translation 0.04 9.35 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_21 Transform { translation 0.04 9.8 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_22 Transform { translation 0.04 10.25 0 children [ USE LeuchtturmSprossenForm ] }
+
+                DEF Leuchtturm_Leiter_Sprosse_23 Transform { translation 0.04 10.7 0 children [ USE LeuchtturmSprossenForm ] }
+              ]
+            }
+          ]
+        }
+
+        DEF Poller Group {
+          children [
+            DEF Poller1 Transform {
+              translation 88 5.45 18
+              children [
+                DEF PollerModell Group {
+                  children [
+                    DEF Poller_Fuss Transform { translation 0 0.08 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.34 height 0.16 } } ] }
+
+                    DEF Poller_Schaft Transform { translation 0 0.4 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.18 height 0.65 } } ] }
+
+                    DEF Poller_Kopf Transform { translation 0 0.76 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.3 height 0.13 } } ] }
+                  ]
+                }
+              ]
+            }
+
+            DEF Poller2 Transform {
+              translation 84 5.45 34
+              children [ USE PollerModell ]
+            }
+          ]
+        }
+
+        DEF KaiLampe2 Transform {
+          translation 121 5.45 38
+          children [
+            DEF KailampenModell Group {
+              children [
+                DEF Kailampe_Mast Transform { translation 0 2.5 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.09 height 5 } } ] }
+
+                DEF Kailampe_Arm Transform { translation -0.55 4.9 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Box { size 1.1 0.13 0.13 } } ] }
+
+                DEF Kailampe_Kopf Transform { translation -1 4.78 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.78 0.76 0.57 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 emissiveColor 0.11 0.09 0.03 } } geometry Box { size 0.5 0.18 0.32 } } ] }
+
+              DEF KailampeLicht SpotLight {
+                color 1 0.88 0.69
+                intensity 0.92
+                location -1 4.675 0
+                direction -0.1045285 -0.9945219 0
+                radius 105
+                attenuation 1 0.003 0.000045
+                beamWidth 0.61
+                cutOffAngle 0.79
+              }
+              DEF KailampeKegelSicht Switch {
+                whichChoice 0
+                choice [
+                  DEF KailampeLichtkegel Collision {
+                    collide FALSE
+                    children [
+                      DEF KailampeKegelLage Transform {
+                        translation -1.2273495 2.5119149 0
+                        rotation 0 0 -1 0.1047198
+                        children [
+                          Effektflaeche {
+                            appearance Appearance {
+                              material USE LichtkegelMaterial
+                            }
+                            geometry Cone { bottom FALSE bottomRadius 3.0402971 height 4.35 }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+
+    DEF Betriebsflaeche Group {
+      children [
+        DEF Kai_Betriebsflaeche_Belag Shape {
+          appearance Appearance {
+            material Material { diffuseColor 0.72 0.64 0.49 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+            texture USE KaiBetonTextur
+            textureTransform TextureTransform { scale 14.83 14.83 }
+          }
+          geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
         52 6.7165 97,
         54.57699 5.83 86.69534,
         45 6.9 116,
@@ -5428,166 +5762,357 @@ DEF Hafengrund Group {
         1965 1966 1967 -1
         ] } }
 
-        DEF Kai_Betriebsflaeche_Stirn_0 Shape { appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
-        79.58918 5.83 55.48012,
-        109 6.9 48,
-        109 4.6031 48,
-        79.58918 3.33069 55.48012
-        ] } coordIndex [
-        0 1 2 3 -1
-        ] } }
-
-        DEF Kai_Betriebsflaeche_Stirn_1 Shape { appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
-        109 6.9 48,
-        128 6.9 43,
-        128 3.67605 43,
-        109 4.6031 48
-        ] } coordIndex [
-        0 1 2 3 -1
-        ] } }
-
-        DEF Kai_Betriebsflaeche_Stirn_2 Shape { appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
-        128 6.9 43,
-        132 6.9 82,
-        132 5.58445 82,
-        128 3.67605 43
-        ] } coordIndex [
-        0 1 2 3 -1
-        ] } }
-
-        DEF Kai_Betriebsflaeche_Stirn_3 Shape { appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
-        132 6.9 82,
-        117 7.61105 123,
-        117 6.96105 123,
-        132 5.58445 82
-        ] } coordIndex [
-        0 1 2 3 -1
-        ] } }
-
-        # Die vordere Oberkante folgt dem Belag. Die Plattendicke zeigt landeinwaerts.
-        Transform {
-          translation 99.9865004633 7.6839511649 127.4777123694
-          rotation -0.0113064222 -0.9999349982 0.0014711047 2.8828383951
+        # Naturstein: S folgt der Wandlaenge, T der Hoehe. Eine Kachel misst ca. 3.3 m.
+        DEF Stirnwaende Group {
           children [
-            DEF Kai_Betriebsflaeche_Stirn_4 Shape {
-              appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
-              geometry Box { size 35.1800052945 0.6498338139 0.05 }
+            DEF Kai_Betriebsflaeche_Stirn_0 Shape {
+              appearance DEF StirnwandNaturstein Appearance {
+                material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+                texture USE KaiNatursteinTextur
+              }
+              geometry IndexedFaceSet {
+                solid FALSE
+                convex FALSE
+                coord Coordinate {
+                  point [
+                    79.58918 5.83 55.48012,
+                    109 6.9 48,
+                    109 4.6031 48,
+                    79.58918 3.33069 55.48012
+                  ]
+                }
+                coordIndex [ 0 1 2 3 -1 ]
+                texCoord TextureCoordinate {
+                  point [ 0 1.76921, 9.20932 2.09392,
+                          9.20932 1.39688, 0 1.01075 ]
+                }
+              }
+            }
+
+            DEF Kai_Betriebsflaeche_Stirn_1 Shape {
+              appearance USE StirnwandNaturstein
+              geometry IndexedFaceSet {
+                solid FALSE
+                convex FALSE
+                coord Coordinate {
+                  point [
+                    109 6.9 48,
+                    128 6.9 43,
+                    128 3.67605 43,
+                    109 4.6031 48
+                  ]
+                }
+                coordIndex [ 0 1 2 3 -1 ]
+                texCoord TextureCoordinate {
+                  point [ 9.20932 2.09392, 15.17148 2.09392,
+                          15.17148 1.11556, 9.20932 1.39688 ]
+                }
+              }
+            }
+
+            DEF Kai_Betriebsflaeche_Stirn_2 Shape {
+              appearance USE StirnwandNaturstein
+              geometry IndexedFaceSet {
+                solid FALSE
+                convex FALSE
+                coord Coordinate {
+                  point [
+                    128 6.9 43,
+                    132 6.9 82,
+                    132 5.58445 82,
+                    128 3.67605 43
+                  ]
+                }
+                coordIndex [ 0 1 2 3 -1 ]
+                texCoord TextureCoordinate {
+                  point [ 15.17148 2.09392, 27.06874 2.09392,
+                          27.06874 1.69469, 15.17148 1.11556 ]
+                }
+              }
+            }
+
+            DEF Kai_Betriebsflaeche_Stirn_3 Shape {
+              appearance USE StirnwandNaturstein
+              geometry IndexedFaceSet {
+                solid FALSE
+                convex FALSE
+                coord Coordinate {
+                  point [
+                    132 6.9 82,
+                    117 7.61105 123,
+                    117 6.96105 123,
+                    132 5.58445 82
+                  ]
+                }
+                coordIndex [ 0 1 2 3 -1 ]
+                texCoord TextureCoordinate {
+                  point [ 27.06874 2.09392, 40.31739 2.30969,
+                          40.31739 2.11244, 27.06874 1.69469 ]
+                }
+              }
+            }
+
+            Transform {
+              translation 99.9865004633 7.6839511649 127.4777123694
+              rotation -0.0113064222 -0.9999349982 0.0014711047 2.8828383951
+              children [
+                DEF Kai_Betriebsflaeche_Stirn_4 Shape {
+                  appearance Appearance {
+                    material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+                    texture USE KaiNatursteinTextur
+                    textureTransform TextureTransform { scale -10.67593 0.1972 translation 0.99332 0.23322 }
+                  }
+                  geometry Box { size 35.1800052945 0.6498338139 0.05 }
+                }
+              ]
+            }
+
+            DEF Kai_Betriebsflaeche_Stirn_5 Shape {
+              appearance USE StirnwandNaturstein
+              geometry IndexedFaceSet {
+                solid FALSE
+                convex FALSE
+                coord Coordinate {
+                  point [
+                    83 8.40652 132,
+                    45 6.9 116,
+                    45 5.67429 116,
+                    83 7.75652 132
+                  ]
+                }
+                coordIndex [ 0 1 2 3 -1 ]
+                texCoord TextureCoordinate {
+                  point [ 50.99332 2.55109, 63.50554 2.09392,
+                          63.50554 1.72195, 50.99332 2.35384 ]
+                }
+              }
+            }
+
+            DEF Kai_Betriebsflaeche_Stirn_6 Shape {
+              appearance USE StirnwandNaturstein
+              geometry IndexedFaceSet {
+                solid FALSE
+                convex FALSE
+                coord Coordinate {
+                  point [
+                    45 6.9 116,
+                    54.57699 5.83 86.69534,
+                    54.57699 2.70137 86.69534,
+                    45 5.67429 116
+                  ]
+                }
+                coordIndex [ 0 1 2 3 -1 ]
+                texCoord TextureCoordinate {
+                  point [ 63.50554 2.09392, 72.86136 1.76921,
+                          72.86136 0.81977, 63.50554 1.72195 ]
+                }
+              }
+            }
+
+            DEF Kai_Betriebsflaeche_Stirn_7 Shape {
+              appearance USE StirnwandNaturstein
+              geometry IndexedFaceSet {
+                solid FALSE
+                convex FALSE
+                coord Coordinate {
+                  point [
+                    54.57699 5.83 86.69534,
+                    79.58918 5.83 55.48012,
+                    79.58918 3.33069 55.48012,
+                    54.57699 2.70137 86.69534
+                  ]
+                }
+                coordIndex [ 0 1 2 3 -1 ]
+                texCoord TextureCoordinate {
+                  point [ 72.86136 1.76921, 85 1.76921,
+                          85 1.01075, 72.86136 0.81977 ]
+                }
+              }
             }
           ]
         }
 
-        DEF Kai_Betriebsflaeche_Stirn_5 Shape { appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
-        83 8.40652 132,
-        45 6.9 116,
-        45 5.67429 116,
-        83 7.75652 132
-        ] } coordIndex [
-        0 1 2 3 -1
-        ] } }
-
-        DEF Kai_Betriebsflaeche_Stirn_6 Shape { appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
-        45 6.9 116,
-        54.57699 5.83 86.69534,
-        54.57699 2.70137 86.69534,
-        45 5.67429 116
-        ] } coordIndex [
-        0 1 2 3 -1
-        ] } }
-
-        DEF Kai_Betriebsflaeche_Stirn_7 Shape { appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry IndexedFaceSet { solid FALSE convex FALSE coord Coordinate { point [
-        54.57699 5.83 86.69534,
-        79.58918 5.83 55.48012,
-        79.58918 3.33069 55.48012,
-        54.57699 2.70137 86.69534
-        ] } coordIndex [
-        0 1 2 3 -1
-        ] } }
-
-        DEF Slip_Fuge_00 Transform {
-          translation 34.22907 0.00944 44.76239
+        # Lokaler Ursprung in der Mitte der unteren Rampenkante.
+        DEF Slipanlage Transform {
+          translation 33.9169150005 -0.0599999997 44.5122699993
           rotation 0 1 0 -0.67552
           children [
-            DEF Slipfuge Shape {
-              appearance Appearance { material Material { diffuseColor 0.43 0.34 0.27 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
-              geometry Box { size 0.045 0.035 39.8 }
+            DEF Rampenplatte Transform {
+              translation 21.4010032683 1.85541391 0.0000481725
+              rotation -9.594e-7 -0.0000163167 0.9999999999 0.1377110514
+              children [
+                DEF Slipanlage_Betonrampe_1700m2 Shape {
+                  appearance Appearance {
+                    material Material { diffuseColor 0.64 0.57 0.46 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+                    texture USE KaiBetonTextur
+                    textureTransform TextureTransform { scale 7.15 6.67 }
+                  }
+                  geometry Box { size 42.906200096 2.2 39.9999951031 }
+                }
+              ]
+            }
+
+            DEF Slipfugen Group {
+              children [
+                DEF Slip_Fuge_00 Transform {
+                  translation 0.4000009481 0.0694399997 -0.0000023989
+                  children [
+                    DEF Slipfuge Shape {
+                      appearance Appearance { material Material { diffuseColor 0.43 0.34 0.27 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
+                      geometry Box { size 0.045 0.035 39.8 }
+                    }
+                  ]
+                }
+
+                DEF Slip_Fuge_03 Transform {
+                  translation 5.2115395452 0.7362599997 0.0000097991
+                  children [ USE Slipfuge ]
+                }
+
+                DEF Slip_Fuge_06 Transform {
+                  translation 10.0230781422 1.4030799997 0.0000219971
+                  children [ USE Slipfuge ]
+                }
+
+                DEF Slip_Fuge_09 Transform {
+                  translation 14.8346167393 2.0698999997 0.0000341951
+                  children [ USE Slipfuge ]
+                }
+
+                DEF Slip_Fuge_12 Transform {
+                  translation 19.6461553364 2.7367299997 0.0000463931
+                  children [ USE Slipfuge ]
+                }
+
+                DEF Slip_Fuge_15 Transform {
+                  translation 24.4576939335 3.4035499997 0.0000585911
+                  children [ USE Slipfuge ]
+                }
+
+                DEF Slip_Fuge_18 Transform {
+                  translation 29.2692262775 4.0703699997 0.0000629853
+                  children [ USE Slipfuge ]
+                }
+
+                DEF Slip_Fuge_21 Transform {
+                  translation 34.0807648746 4.7371899997 0.0000751833
+                  children [ USE Slipfuge ]
+                }
+
+                DEF Slip_Fuge_24 Transform {
+                  translation 38.8923034717 5.4040199997 0.0000873813
+                  children [ USE Slipfuge ]
+                }
+              ]
             }
           ]
         }
 
-        DEF Slip_Fuge_03 Transform {
-          translation 37.9839 0.67626 47.77107
-          rotation 0 1 0 -0.67552
-          children [ USE Slipfuge ]
+        # Die Lagerhausmodelle sind relativ zur Fussbodenhoehe definiert.
+        DEF Lagerhaeuser Group {
+          children [
+            DEF Lagerhaus1 Group {
+              children [
+                Transform {
+                  translation 115 7 55
+                  rotation 0 1 0 0.12
+                  scale 1 1 1
+                  children [
+                    DEF Fischerlager Group {
+                      children [
+                        DEF Fischerlager_Fundament Transform {
+                          translation 0 -1.01045 0
+                          children [
+                            Shape {
+                              appearance Appearance {
+                                material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+                                texture USE KaiNatursteinTextur
+                                textureTransform TextureTransform { scale 3.64 0.61 }
+                              }
+                              geometry Box { size 12 2.0209 7 }
+                            }
+                          ]
+                        }
+                        DEF Fischerlager_Baukoerper Transform {
+                          translation 0 1.55 0
+                          children [
+                            Shape {
+                              appearance Appearance {
+                                material Material { diffuseColor 0.64 0.33 0.24 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+                                texture DEF LagerhausPutzTextur ImageTexture { url "Texturen/lagerhaus-terracotta.png" }
+                                textureTransform TextureTransform { scale 3 1 }
+                              }
+                              geometry Box { size 12 3.1 7 }
+                            }
+                          ]
+                        }
+                        DEF Fischerlager_Dach Transform {
+                          translation 0 3.22 0
+                          children [
+                            Shape {
+                              appearance Appearance {
+                                material Material { diffuseColor 0.79 0.73 0.6 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+                                texture DEF LagerhausDachTextur ImageTexture { url "Texturen/lagerhaus-dach.png" repeatS FALSE repeatT FALSE }
+                              }
+                              geometry Box { size 12.8 0.24 7.8 }
+                            }
+                          ]
+                        }
+                        DEF Fischerlager_Tuer_1 Transform {
+                          translation 0 1.05 -3.54
+                          children [
+                            Shape {
+                              appearance Appearance { material Material { diffuseColor 0.045 0.3 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
+                              geometry Box { size 2 2.1 0.1 }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+
+            DEF Lagerhaus2 Group {
+              children [
+                Transform {
+                  translation 120 7 70
+                  rotation 0 1 0 0.12
+                  scale 1.3 1.3 1.25
+                  children [ USE Fischerlager ]
+                }
+              ]
+            }
+
+            DEF Lagerhaus3 Group {
+              children [
+                Transform {
+                  translation 119 7.13682 85
+                  rotation 0 1 0 0.12
+                  scale 0.85 0.85 0.9
+                  children [ USE Fischerlager ]
+                }
+              ]
+            }
+          ]
         }
 
-        DEF Slip_Fuge_06 Transform {
-          translation 41.73873 1.34308 50.77975
-          rotation 0 1 0 -0.67552
-          children [ USE Slipfuge ]
+        DEF KaiLampe1 Transform {
+          translation 93 6.9 53.5
+          children [ USE KailampenModell ]
         }
-
-        DEF Slip_Fuge_09 Transform {
-          translation 45.49356 2.0099 53.78843
-          rotation 0 1 0 -0.67552
-          children [ USE Slipfuge ]
-        }
-
-        DEF Slip_Fuge_12 Transform {
-          translation 49.24839 2.67673 56.79711
-          rotation 0 1 0 -0.67552
-          children [ USE Slipfuge ]
-        }
-
-        DEF Slip_Fuge_15 Transform {
-          translation 53.00322 3.34355 59.80579
-          rotation 0 1 0 -0.67552
-          children [ USE Slipfuge ]
-        }
-
-        DEF Slip_Fuge_18 Transform {
-          translation 56.75805 4.01037 62.81446
-          rotation 0 1 0 -0.67552
-          children [ USE Slipfuge ]
-        }
-
-        DEF Slip_Fuge_21 Transform {
-          translation 60.51288 4.67719 65.82314
-          rotation 0 1 0 -0.67552
-          children [ USE Slipfuge ]
-        }
-
-        DEF Slip_Fuge_24 Transform {
-          translation 64.26771 5.34402 68.83182
-          rotation 0 1 0 -0.67552
-          children [ USE Slipfuge ]
-        }
-      ]
-    }
-
-    DEF Poller1 Group {
-      children [
-        DEF Poller_0_Fuss Transform { translation 88 5.53 18 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.34 height 0.16 } } ] }
-
-        DEF Poller_0_Schaft Transform { translation 88 5.85 18 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.18 height 0.65 } } ] }
-
-        DEF Poller_0_Kopf Transform { translation 88 6.21 18 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.3 height 0.13 } } ] }
-      ]
-    }
-
-    DEF Poller2 Group {
-      children [
-        DEF Poller_1_Fuss Transform { translation 84 5.53 34 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.34 height 0.16 } } ] }
-
-        DEF Poller_1_Schaft Transform { translation 84 5.85 34 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.18 height 0.65 } } ] }
-
-        DEF Poller_1_Kopf Transform { translation 84 6.21 34 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.3 height 0.13 } } ] }
       ]
     }
 
     DEF MoleMitFeuer Group {
       children [
         DEF Hafenmole_Kern Shape {
-          appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
+          appearance Appearance {
+            material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+            texture USE KaiNatursteinTextur
+            textureTransform TextureTransform { scale 51.48 1.51 }
+          }
           geometry Extrusion {
             convex FALSE
             spine [ 0 -1.5 0, 0 3.48 0 ]
@@ -5610,7 +6135,11 @@ DEF Hafengrund Group {
         }
 
         DEF Hafenmole_Betonkrone Shape {
-          appearance Appearance { material Material { diffuseColor 0.68 0.64 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
+          appearance Appearance {
+            material Material { diffuseColor 0.68 0.64 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+            texture USE KaiBetonTextur
+            textureTransform TextureTransform { scale 9.65 9.65 }
+          }
           geometry Extrusion {
             convex FALSE
             spine [ 0 3.48 0, 0 3.72 0 ]
@@ -5632,123 +6161,68 @@ DEF Hafengrund Group {
           }
         }
 
-        # Rampenoberkante schliesst auf ganzer Breite an die Betonkrone an.
-        # Unter der Anschlusskante greift die Box in den Molenkern.
-        Transform {
-          translation 93.4379316198 2.4731837835 10.3356223731
-          rotation -0.8813015662 0.4654014394 0.0819087884 0.3942143165
+        DEF Molenfeuer Transform {
+          translation 49 3.72 -46.7
           children [
-            DEF Molenanschluss_Rampe Shape {
-              appearance Appearance { material Material { diffuseColor 0.68 0.64 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
-              geometry Box { size 4.900007315 3.9664287304 6.5185391072 }
-            }
-          ]
-        }
-
-        DEF Molenfeuer_Sockel Transform { translation 47 3.9 -47 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.68 0.64 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.85 height 0.36 } } ] }
-
-        DEF Molenfeuer_Turm Transform { translation 47 5.42 -47 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.65 0.15 0.1 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.48 height 3 } } ] }
-
-        DEF Molenfeuer_Laterne Transform { translation 47 7.07 -47 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.95 0.75 0.3 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.42 height 0.4 } } ] }
-
-        DEF Molenfeuer_Dach Transform { translation 47 7.34 -47 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.53 0.12 0.08 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.54 height 0.15 } } ] }
-      ]
-    }
-
-    # Der Ursprung von Fischerlager liegt mittig auf Hoehe des Fussbodens.
-    # Das gemeinsame Fundament reicht bei allen Instanzen bis ins Gelaende.
-    DEF Lagerhaus1 Group {
-      children [
-        Transform {
-          translation 115 7 55
-          rotation 0 1 0 0.12
-          scale 1 1 1
-          children [
-            DEF Fischerlager Group {
+            DEF Molenfeuer_Sockel Transform {
+              translation 0 0.18 0
               children [
-                DEF Fischerlager_Fundament Transform {
-                  translation 0 -1.01045 0
-                  children [
-                    Shape {
-                      appearance Appearance { material Material { diffuseColor 0.57 0.48 0.36 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
-                      geometry Box { size 12 2.0209 7 }
-                    }
-                  ]
-                }
-                DEF Fischerlager_Baukoerper Transform {
-                  translation 0 1.55 0
-                  children [
-                    Shape {
-                      appearance Appearance { material Material { diffuseColor 0.64 0.33 0.24 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
-                      geometry Box { size 12 3.1 7 }
-                    }
-                  ]
-                }
-                DEF Fischerlager_Dach Transform {
-                  translation 0 3.22 0
-                  children [
-                    Shape {
-                      appearance Appearance { material Material { diffuseColor 0.79 0.73 0.6 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
-                      geometry Box { size 12.8 0.24 7.8 }
-                    }
-                  ]
-                }
-                DEF Fischerlager_Tuer_1 Transform {
-                  translation 0 1.05 -3.54
-                  children [
-                    Shape {
-                      appearance Appearance { material Material { diffuseColor 0.045 0.3 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } }
-                      geometry Box { size 2 2.1 0.1 }
-                    }
-                  ]
+                Shape {
+                  appearance Appearance {
+                    material Material { diffuseColor 0.68 0.64 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+                    texture USE KaiBetonTextur
+                    textureTransform TextureTransform { scale 0.89 0.06 }
+                  }
+                  geometry Cylinder { radius 0.85 height 0.36 }
                 }
               ]
             }
+
+            DEF Molenfeuer_Turm Transform { translation 0 1.7 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.65 0.15 0.1 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.48 height 3 } } ] }
+
+            DEF Molenfeuer_Laterne Transform { translation 0 3.35 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.95 0.75 0.3 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.42 height 0.4 } } ] }
+
+            DEF Molenfeuer_Dach Transform { translation 0 3.62 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.53 0.12 0.08 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.54 height 0.15 } } ] }
+
+            # Fester Lichtstrahl in Richtung der unteren Sliprampe.
+            DEF MolenfeuerStrahllage Transform {
+              translation 0 3.35 0.43
+              rotation -1 0 0 1.397796
+              scale 0.8 0.8 0.8
+              children [ USE LeuchtfeuerStrahl ]
+            }
           ]
         }
       ]
     }
 
-    DEF Lagerhaus2 Group {
+    # Verbindung mit passender Hoehe an Mole und Turmkai.
+    DEF Molenanschluss Transform {
+      translation 93.4379316198 2.4731837835 10.3356223731
+      rotation -0.8813015662 0.4654014394 0.0819087884 0.3942143165
       children [
-        Transform {
-          translation 120 7 70
-          rotation 0 1 0 0.12
-          scale 1.3 1.3 1.25
-          children [ USE Fischerlager ]
+        DEF Molenanschluss_Rampe Shape {
+          appearance Appearance {
+            material Material { diffuseColor 0.68 0.64 0.56 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 }
+            texture USE KaiBetonTextur
+            textureTransform TextureTransform { scale 0.82 1.09 }
+          }
+          geometry Box { size 4.900007315 3.9664287304 6.5185391072 }
         }
-      ]
-    }
-
-    DEF Lagerhaus3 Group {
-      children [
-        Transform {
-          translation 119 7.13682 85
-          rotation 0 1 0 0.12
-          scale 0.85 0.85 0.9
-          children [ USE Fischerlager ]
-        }
-      ]
-    }
-
-    DEF KaiLampe1 Group {
-      children [
-        DEF Hafenlampe_0_Mast Transform { translation 90 9.4 46 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.09 height 5 } } ] }
-
-        DEF Hafenlampe_0_Arm Transform { translation 89.45 11.8 46 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Box { size 1.1 0.13 0.13 } } ] }
-
-        DEF Hafenlampe_0_Kopf Transform { translation 89 11.68 46 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.78 0.76 0.57 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 emissiveColor 0.11 0.09 0.03 } } geometry Box { size 0.5 0.18 0.32 } } ] }
-      ]
-    }
-
-    DEF KaiLampe2 Group {
-      children [
-        DEF Hafenlampe_1_Mast Transform { translation 123 7.95 40 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Cylinder { radius 0.09 height 5 } } ] }
-
-        DEF Hafenlampe_1_Arm Transform { translation 122.45 10.35 40 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.19 0.22 0.22 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 } } geometry Box { size 1.1 0.13 0.13 } } ] }
-
-        DEF Hafenlampe_1_Kopf Transform { translation 122 10.23 40 rotation 0 1 0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 0.78 0.76 0.57 ambientIntensity 0.32 specularColor 0.12 0.12 0.12 shininess 0.12 emissiveColor 0.11 0.09 0.03 } } geometry Box { size 0.5 0.18 0.32 } } ] }
       ]
     }
   ]
 }
+
+# Eine Umdrehung um die vertikale Y-Achse. Spot und Kegel sitzen im selben Transform.
+ROUTE LeuchtturmTakt.fraction_changed TO LeuchtturmKurs.set_fraction
+ROUTE LeuchtturmKurs.value_changed TO LeuchtturmDrehung.set_rotation
+
+# Ein Klick schaltet beide gemeinsam genutzten SpotLights und die Sichtbarkeit der Kegel.
+ROUTE HafenlichtTaste.touchTime TO HafenlichtSteuerung.umschalten
+ROUTE HafenlichtSteuerung.licht TO LeuchtfeuerLicht.set_on
+ROUTE HafenlichtSteuerung.licht TO KailampeLicht.set_on
+ROUTE HafenlichtSteuerung.kegel TO LeuchtfeuerKegelSicht.set_whichChoice
+ROUTE HafenlichtSteuerung.kegel TO KailampeKegelSicht.set_whichChoice
+ROUTE HafenlichtSteuerung.anzeige TO HafenlichtAnzeige.set_string
+ROUTE HafenlichtSteuerung.signal TO HafenlichtSignal.set_emissiveColor

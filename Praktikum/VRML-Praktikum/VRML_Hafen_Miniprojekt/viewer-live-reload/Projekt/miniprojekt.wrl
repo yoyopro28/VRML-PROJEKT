@@ -9,62 +9,40 @@ EXTERNPROTO Boot [
 EXTERNPROTO Seemann [ exposedField SFRotation winkarm ] "Seemann.wrl#Seemann"
 
 WorldInfo { title "Imsouane - vier Segelboote an der Slipanlage" }
-NavigationInfo { type ["EXAMINE", "WALK", "ANY"] headlight TRUE }
+NavigationInfo { type ["EXAMINE", "WALK", "ANY"] headlight FALSE }
+
+# Dezentes Tageslicht, damit die warmen Spots auf Wasser und Kai erkennbar sind.
+DirectionalLight { direction -0.4 -0.9 0.35 intensity 0.44 ambientIntensity 0.28 }
+DirectionalLight { direction 0.55 -0.35 -0.60 intensity 0.16 }
+
 Background { skyColor [0.64 0.81 0.92] }
-DirectionalLight { direction -0.4 -0.9 0.35 intensity 0.55 ambientIntensity 0.30 }
-DirectionalLight { direction 0.55 -0.35 -0.60 intensity 0.22 }
+
 
 Viewpoint { description "Segelboote an der Slipanlage" position 26 14 -6 orientation -0.01168677 -0.98991091 -0.14120841 2.97810273 fieldOfView 0.66 }
 Viewpoint { description "Seemann auf der Heckbank" position 39 3.95 21.25 orientation -0.03544580 -0.98788722 -0.15107095 2.68606069 fieldOfView 0.72 }
 DEF Vogelperspektive Viewpoint { description "Uebersicht Hafen" position -1 138 -75 orientation 0.13100302 0.91015498 0.39300907 3.73071144 fieldOfView 0.91 }
 DEF Hafeneinfahrt Viewpoint { description "Hafeneinfahrt am Molenfeuer" position 24 17 -66 orientation 0.03491895 0.99292983 0.11345051 3.73479126 fieldOfView 0.96 }
 DEF Lagerhausblick Viewpoint { description "Vom Kai zu den Lagerhaeusern" position 58 17 47 orientation -0.04504434 -0.99672249 -0.06719589 1.96353974 fieldOfView 0.86 }
+DEF LichtschalterBlick Viewpoint { description "Lichtschalter am Leuchtturm" position 94.5 8.65 38.5 orientation -0.14975552 -0.98825808 -0.03031918 0.40413487 fieldOfView 0.66 }
 
 Inline { url "Hafengrund.wrl" }
 
-# ================ BEGINN DEBUG-VORLAGE ================
-# Achsen oder Raster einzeln abschalten: das jeweilige Inline auskommentieren.
-# Komplett entfernen: diesen Block samt Markierungen und den Ordner Debug loeschen.
-DEF DebugVorlage Collision {
-  collide FALSE
-  children [
-    # Ursprung in X/Z; leicht ueber Wasser. X rot, Y gruen, Z blau.
-    DEF DebugAchsen Transform {
-      translation 0 0.12 0
-      scale 4 2 4
-      children [
-        Inline { url [ "Debug/Achsen.wrl" ] }
-      ]
-    }
-    # 10er-Raster auf der Hoehe Y=0.11, ueber Booten und Hafeneinfahrt.
-    DEF DebugRaster Transform {
-      translation 80 0.12 30
-      scale 10 1 10
-      children [
-        Inline { url [ "Debug/Grid.wrl" ] }
-      ]
-    }
-  ]
-}
-# ================= ENDE DEBUG-VORLAGE =================
+# Lokale Nebelschwaden ueber dem Wasser.
+#Inline { url "Buchtnebel.wrl" }
+
+
 
 # Boden minimal ueber dem Wasser (Y=0.02), damit die Flaechen nicht flimmern.
 DEF Hauptboot Transform {
   translation 43 0.022 28
   rotation 0 1 0 2.47
   children [
+    DEF BootAnklicken TouchSensor { }
     Boot {
       kameraname "Deck - Hauptboot"
       farbe 0.045 0.30 0.56
       segelFarbe 0.95 0.93 0.81
-      besatzung [
-        Group {
-          children [
-            DEF FigurAnklicken TouchSensor { }
-            DEF Kapitaen Seemann { }
-          ]
-        }
-      ]
+      besatzung [ DEF Kapitaen Seemann { } ]
     }
   ]
 }
@@ -105,14 +83,51 @@ DEF Boot4 Transform {
   ]
 }
 
-DEF Winkzeit TimeSensor { cycleInterval 3 loop FALSE }
-DEF Winkbewegung OrientationInterpolator {
-  key [ 0, 0.25, 0.38, 0.50, 0.62, 0.75, 1 ]
+# =================== V.7 BOOTSFAHRT ===================
+# Klick startet die Uhr. key ist der Zeitanteil, der zugehoerige keyValue der Zielwert.
+DEF Fahrtzeit TimeSensor { cycleInterval 30 loop FALSE }
+
+# Zwei Geraden mit einem Halbkreis dazwischen: Mittelpunkt (24, -58), Radius 10.
+# Stuetzpunkte im Halbkreis alle 30 Grad. Doppelte Positionen: Drehen am Liegeplatz.
+DEF Fahrweg PositionInterpolator {
+  key [ 0, 0.04, 0.405, 0.427, 0.449, 0.471, 0.493, 0.515, 0.537, 0.92, 1 ]
   keyValue [
-    0 0 1 0, 0 0 1 -2.55, 0 0 1 -2.08, 0 0 1 -2.55,
-    0 0 1 -2.08, 0 0 1 -2.55, 0 0 1 0
+    43    0.022  28, 43    0.022  28, 34    0.022 -58,
+    32.66 0.022 -63, 29    0.022 -66.66, 24 0.022 -68,
+    19    0.022 -66.66, 15.34 0.022 -63, 14 0.022 -58,
+    43    0.022  28, 43    0.022  28
   ]
 }
-ROUTE FigurAnklicken.touchTime TO Winkzeit.set_startTime
-ROUTE Winkzeit.fraction_changed TO Winkbewegung.set_fraction
-ROUTE Winkbewegung.value_changed TO Kapitaen.set_winkarm
+
+# Drehung des Boots um Y. Winkel in Radiant.
+DEF Fahrtrichtung OrientationInterpolator {
+  key [ 0, 0.04, 0.405, 0.427, 0.449, 0.471, 0.493, 0.515, 0.537, 0.55, 0.92, 1 ]
+  keyValue [
+    0 1 0 2.47, 0 1 0 3.25, 0 1 0 3.25, 0 1 0 3.67,
+    0 1 0 4.19, 0 1 0 4.71, 0 1 0 5.24, 0 1 0 5.76,
+    0 1 0 6.45, 0 1 0 6.61, 0 1 0 6.61, 0 1 0 2.47
+  ]
+}
+
+# Arm heben, zwischen zwei Winkeln hin- und herwinken und wieder senken.
+DEF Winken OrientationInterpolator {
+  key [ 0, 0.06, 0.11, 0.16, 0.21, 0.26, 0.31, 0.36, 0.41, 0.46,
+        0.51, 0.56, 0.61, 0.66, 0.71, 0.76, 0.81, 0.86, 0.92, 1 ]
+  keyValue [
+    0 0 1 0,     0 0 1 -2.10,
+    0 0 1 -2.63, 0 0 1 -2.10, 0 0 1 -2.63, 0 0 1 -2.10,
+    0 0 1 -2.63, 0 0 1 -2.10, 0 0 1 -2.63, 0 0 1 -2.10,
+    0 0 1 -2.63, 0 0 1 -2.10, 0 0 1 -2.63, 0 0 1 -2.10,
+    0 0 1 -2.63, 0 0 1 -2.10, 0 0 1 -2.63, 0 0 1 -2.10,
+    0 0 1 0,     0 0 1 0
+  ]
+}
+
+ROUTE BootAnklicken.touchTime TO Fahrtzeit.set_startTime
+ROUTE Fahrtzeit.fraction_changed TO Fahrweg.set_fraction
+ROUTE Fahrtzeit.fraction_changed TO Fahrtrichtung.set_fraction
+ROUTE Fahrtzeit.fraction_changed TO Winken.set_fraction
+ROUTE Fahrweg.value_changed TO Hauptboot.set_translation
+ROUTE Fahrtrichtung.value_changed TO Hauptboot.set_rotation
+ROUTE Winken.value_changed TO Kapitaen.set_winkarm
+# ================= ENDE V.7 BOOTSFAHRT =================

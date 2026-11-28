@@ -1,0 +1,32 @@
+#X3D V4.0 utf8
+PROFILE Immersive
+
+PROTO Effektflaeche [
+  field SFNode appearance NULL
+  field SFNode geometry NULL
+] {
+  Shape {
+    pointerEvents FALSE
+    appearance IS appearance
+    geometry IS geometry
+  }
+}
+
+PROTO Nebelflaeche [
+  field SFNode geometry NULL
+  field SFNode textur NULL
+  field SFColor farbe 0.3 0.35 0.4
+  field SFColor eigenfarbe 0.41 0.50 0.56
+  exposedField SFFloat transparency 0.7
+] {
+  Effektflaeche {
+    geometry IS geometry
+    appearance Appearance {
+      material UnlitMaterial {
+        emissiveColor IS eigenfarbe
+        emissiveTexture IS textur
+        transparency IS transparency
+      }
+    }
+  }
+}
